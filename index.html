@@ -106,6 +106,47 @@ h2{font-size:18px;font-weight:500;margin:0}
 .tile .t-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
 .tile .late{color:var(--s-blocked);font-weight:500}
 .tile.is-done{opacity:.62}
+.tile.has-sbar{position:relative;padding-left:22px}
+.sbar{position:absolute;left:-1px;top:-1px;bottom:-1px;width:6px;background:var(--sc)}
+.tt-head{display:flex;gap:10px;align-items:flex-start}
+.prio-ic{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;color:var(--muted);border:1.5px solid currentColor;vertical-align:-5px}
+.prio-ic svg{width:14px;height:14px}
+.prio-ic[data-p="high"]{color:var(--s-blocked)}
+.prio-ic[data-p="low"]{color:var(--s-inprogress)}
+.tt-head .prio-ic{margin-top:1px}
+.t-note{font-size:13px;border-left:2px solid var(--line);padding-left:10px}
+.t-note-meta{color:var(--muted);font-size:12px}
+.t-note-meta strong{color:var(--ink);font-weight:500}
+.t-note p{margin:2px 0 0;font-weight:300;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);align-items:center}
+.s-legend > span{display:inline-flex;align-items:center;gap:6px}
+.s-legend i{width:6px;height:14px;display:inline-block}
+.s-legend .prio-ic{width:18px;height:18px;border-width:1.5px}
+.s-legend .prio-ic svg{width:11px;height:11px}
+.section-head{flex-wrap:wrap}
+.datefield{position:relative;display:inline-flex;align-items:center;width:100%}
+.datefield input[type=text]{padding-right:40px;width:100%}
+.cal-btn{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:30px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.cal-btn:hover{color:var(--ink)}
+.cal-btn svg{width:18px;height:18px}
+.cal-native{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.inline-date{display:inline-flex;width:180px;margin:-3px -9px}
+.inline-date input.inline-input{margin:0;width:100%}
+.note-form textarea{width:100%;min-height:76px}
+.note-form-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.note-form-row input{flex:1;min-width:120px;border:1px solid var(--line);background:var(--surface);padding:8px 10px;border-radius:2px}
+.notes{list-style:none;margin:18px 0 0;padding:0}
+.note{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.avatar{width:34px;height:34px;flex:none;display:grid;place-items:center;background:var(--accent-wash);color:var(--accent-ink);font-size:13px;font-weight:700}
+.note-main{flex:1;min-width:0}
+.note-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:13px}
+.note-meta strong{font-weight:500}
+.note-meta time{color:var(--muted);font-size:12px}
+.note-acts{margin-left:auto;display:flex;gap:10px;font-size:12px;opacity:0}
+.note:hover .note-acts,.note-acts:focus-within{opacity:1}
+.note-text{margin:4px 0 0;font-weight:300;white-space:pre-wrap;overflow-wrap:anywhere}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent-ink);cursor:pointer;text-decoration:underline;text-underline-offset:2px;font:inherit}
+
 .tile.add{border:2px dashed var(--line);background:transparent;align-items:center;justify-content:center;color:var(--muted);font-weight:500}
 .tile.add:hover{border-color:var(--accent);background:var(--accent-wash);color:var(--ink)}
 .tile.add .plus{width:52px;height:52px;background:var(--accent);color:#fff;display:grid;place-items:center}
@@ -332,7 +373,7 @@ const PRIORITY = {low:'Low', medium:'Medium', high:'High'};
 /* ===== Data ===== */
 const KEY='pmops-prototype-v2';
 const SAMPLE = {
-  settings:{title:'PM Ops', mode:'light', scheme:'chaos'},
+  settings:{title:'PM Ops', mode:'light', scheme:'chaos', userName:''},
   projects:[
     {id:'p1', title:'Map the current product lifecycle', status:'inprogress', due:'2027-01-29', description:'Interview every team lead and write down how work really moves from idea to release today. The result is the baseline for one shared product process.'},
     {id:'p2', title:'Tool landscape audit', status:'inprogress', due:'2027-02-19', description:'List every tool product managers use, with cost, owner and overlap, so we can decide which tools to keep.'},
@@ -341,19 +382,19 @@ const SAMPLE = {
     {id:'p5', title:'Shared PRD template', status:'done', due:'2026-12-11', description:'One template for product requirement documents that all teams agreed to use.'}
   ],
   tasks:[
-    {id:'t1', project:'p1', title:'Draft interview guide for team leads', status:'done', priority:'medium', due:'2026-12-11', progress:100, description:'Twelve questions covering discovery, prioritisation, delivery and release.', checklist:[], notes:''},
-    {id:'t2', project:'p1', title:'Interview team leads', status:'inprogress', priority:'high', due:'2027-01-08', progress:0, description:'One hour each. Record with consent and take notes in this task.', checklist:[{id:'c1',text:'Payments',done:true},{id:'c2',text:'Onboarding',done:true},{id:'c3',text:'Platform',done:false},{id:'c4',text:'Growth',done:false},{id:'c5',text:'Mobile',done:false}], notes:'Payments: designers join late, usually after the solution is chosen.\nOnboarding: discovery is well run, handover to engineering is the pain point.'},
-    {id:'t3', project:'p1', title:'Draw the as-is lifecycle diagram', status:'notstarted', priority:'medium', due:'2027-01-22', progress:0, description:'', checklist:[], notes:''},
-    {id:'t4', project:'p2', title:'Send tool survey to all PMs', status:'done', priority:'medium', due:'2026-12-15', progress:100, description:'', checklist:[], notes:'Sent to 23 PMs on 15 Dec.'},
-    {id:'t5', project:'p2', title:'Collect licence list from Finance', status:'blocked', priority:'high', due:'2026-12-19', progress:20, description:'Need cost per tool and renewal dates.', checklist:[], notes:'Waiting for Finance to reply.'},
-    {id:'t6', project:'p2', title:'Analyse survey results', status:'notstarted', priority:'medium', due:'2027-01-15', progress:0, description:'', checklist:[], notes:''},
-    {id:'t7', project:'p3', title:'Agree onboarding scope with Head of Product', status:'atrisk', priority:'high', due:'2026-12-17', progress:40, description:'Decide whether onboarding covers domain knowledge or only PM craft.', checklist:[], notes:'Two directors expect domain knowledge to be included.'},
-    {id:'t8', project:'p3', title:'Collect existing onboarding material', status:'inprogress', priority:'low', due:'2026-12-23', progress:60, description:'', checklist:[], notes:''},
-    {id:'t9', project:'p5', title:'Roll out PRD template', status:'done', priority:'medium', due:'2026-12-11', progress:100, description:'', checklist:[], notes:''}
+    {id:'t1', project:'p1', title:'Draft interview guide for team leads', status:'done', priority:'medium', due:'2026-12-11', progress:100, description:'Twelve questions covering discovery, prioritisation, delivery and release.', checklist:[], notes:[]},
+    {id:'t2', project:'p1', title:'Interview team leads', status:'inprogress', priority:'high', due:'2027-01-08', progress:0, description:'One hour each. Record with consent and take notes in this task.', checklist:[{id:'c1',text:'Payments',done:true},{id:'c2',text:'Onboarding',done:true},{id:'c3',text:'Platform',done:false},{id:'c4',text:'Growth',done:false},{id:'c5',text:'Mobile',done:false}], notes:[{id:'n1',person:'Payments team lead',text:'Designers join late, usually after the solution is already chosen. Release notes are written by engineering.',at:'2026-12-16T14:30:00'},{id:'n2',person:'Onboarding team lead',text:'Discovery is well run. The handover to engineering is the main pain point: no shared definition of "ready".',at:'2026-12-17T10:05:00'}]},
+    {id:'t3', project:'p1', title:'Draw the as-is lifecycle diagram', status:'notstarted', priority:'medium', due:'2027-01-22', progress:0, description:'', checklist:[], notes:[]},
+    {id:'t4', project:'p2', title:'Send tool survey to all PMs', status:'done', priority:'medium', due:'2026-12-15', progress:100, description:'', checklist:[], notes:[{id:'n3',person:'You',text:'Survey sent to 23 PMs. Reminder planned for 22.12.',at:'2026-12-15T09:12:00'}]},
+    {id:'t5', project:'p2', title:'Collect licence list from Finance', status:'blocked', priority:'high', due:'2026-12-19', progress:20, description:'Need cost per tool and renewal dates.', checklist:[], notes:[{id:'n4',person:'Finance',text:'Licence list is being pulled from the procurement system. Expected before Christmas.',at:'2026-12-17T16:40:00'}]},
+    {id:'t6', project:'p2', title:'Analyse survey results', status:'notstarted', priority:'medium', due:'2027-01-15', progress:0, description:'', checklist:[], notes:[]},
+    {id:'t7', project:'p3', title:'Agree onboarding scope with Head of Product', status:'atrisk', priority:'high', due:'2026-12-17', progress:40, description:'Decide whether onboarding covers domain knowledge or only PM craft.', checklist:[], notes:[{id:'n5',person:'Head of Product',text:'Two directors expect domain knowledge to be included. Decision postponed to the January leadership meeting.',at:'2026-12-16T11:05:00'}]},
+    {id:'t8', project:'p3', title:'Collect existing onboarding material', status:'inprogress', priority:'low', due:'2026-12-23', progress:60, description:'', checklist:[], notes:[]},
+    {id:'t9', project:'p5', title:'Roll out PRD template', status:'done', priority:'medium', due:'2026-12-11', progress:100, description:'', checklist:[], notes:[]}
   ]
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
-function load(){try{const r=localStorage.getItem(KEY); if(r){const d=JSON.parse(r); d.settings={...SAMPLE.settings,...d.settings}; if(!Array.isArray(d.files)){d.files=[]; d.seeded=[]} else if(!d.seeded) d.seeded=['files']; return d}}catch(e){} const s=clone(SAMPLE); s.files=[]; s.seeded=[]; return s}
+function load(){try{const r=localStorage.getItem(KEY); if(r){const d=JSON.parse(r); d.settings={...SAMPLE.settings,...d.settings}; (d.tasks||[]).forEach(x=>{ if(!Array.isArray(x.notes)) x.notes=(typeof x.notes==='string'&&x.notes.trim())?[{id:'n'+Math.random().toString(36).slice(2,9),person:'You',text:x.notes.trim(),at:new Date().toISOString()}]:[] }); if(!Array.isArray(d.files)){d.files=[]; d.seeded=[]} else if(!d.seeded) d.seeded=['files']; return d}}catch(e){} const s=clone(SAMPLE); s.files=[]; s.seeded=[]; return s}
 let state=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 
@@ -362,7 +403,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=p=>p+Math.random().toString(36).slice(2,9);
 const todayISO=()=>{const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
-const fmt=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+const fmt=s=>s?String(s).slice(0,10).split('-').reverse().join('.'):'';
 const isLate=(due,status)=>due&&status!=='done'&&due<todayISO();
 const proj=id=>state.projects.find(p=>p.id===id);
 const task=id=>state.tasks.find(t=>t.id===id);
@@ -418,7 +459,7 @@ function renderHome(){
     <p class="lede page-lede">${open} open ${open===1?'project':'projects'}${attention?`, ${attention} ${attention===1?'needs':'need'} attention`:''}.</p>
     <div class="tab-content">
     ${curTab==='files'? filesView(scope) : `
-    <div class="section-head" style="margin-top:0"><span></span>
+    <div class="section-head" style="margin-top:0">${statusLegend()}
       <label class="meta" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="showDone" ${showDone?'checked':''} style="accent-color:var(--accent)"> Show finished projects</label></div>
     <div class="tiles">
       ${ps.map(projectTile).join('')}
@@ -429,13 +470,12 @@ function renderHome(){
   $('#addProject').onclick=()=>projectForm();
 }
 function projectTile(p){
-  const ts=tasksOf(p.id), open=ts.filter(t=>t.status!=='done').length;
-  return `<a class="tile ${p.status==='done'?'is-done':''}" href="#/p/${p.id}">
-    ${statusTag(p.status)}
+  return `<a class="tile has-sbar ${p.status==='done'?'is-done':''}" href="#/p/${p.id}">
+    ${statusBar(p.status)}
     <h3 class="t-title">${esc(p.title)}</h3>
     <p class="t-desc">${esc(p.description)}</p>
     <div class="t-foot">${progHTML(projectProgress(p.id))}
-      <div class="t-meta"><span>${ts.length?`${open} of ${ts.length} tasks open`:'No tasks yet'}</span>${p.due?`<span class="${isLate(p.due,p.status)?'late':''}">Due ${fmt(p.due)}</span>`:''}</div></div>
+      <div class="t-meta"><span></span>${p.due?`<span class="${isLate(p.due,p.status)?'late':''}">${isLate(p.due,p.status)?'Overdue, ':'Due '}${fmt(p.due)}</span>`:''}</div></div>
   </a>`;
 }
 
@@ -461,6 +501,7 @@ function renderProject(pid){
     </section>
     <div class="tab-content">
     ${curTab==='files'? filesView(scope) : curTab===''? dashboardView(p) : `
+    <div class="section-head" style="margin-top:0">${statusLegend()}<span class="s-legend">${['high','medium','low'].map(k=>`<span>${prioIcon(k)}${PRIORITY[k]}</span>`).join('')}</span></div>
     <div class="tiles">
       ${ts.map(taskTile).join('')}
       <button class="tile add" id="addTask" type="button"><span class="plus">${PLUS}</span>New task</button>
@@ -473,12 +514,13 @@ function renderProject(pid){
   $('#addTask').onclick=()=>taskForm(pid);
 }
 function taskTile(t){
-  const cl=t.checklist?.length?`${t.checklist.filter(c=>c.done).length} of ${t.checklist.length} checklist items`:'';
-  return `<a class="tile ${t.status==='done'?'is-done':''}" href="#/p/${t.project}/t/${t.id}" style="min-height:170px">
-    <div style="display:flex;justify-content:space-between;gap:8px">${statusTag(t.status)}<span class="prio" data-p="${t.priority}">${PRIORITY[t.priority]||''} priority</span></div>
-    <h3 class="t-title">${esc(t.title)}</h3>
+  const n=notesNewest(t)[0];
+  return `<a class="tile has-sbar ${t.status==='done'?'is-done':''}" href="#/p/${t.project}/t/${t.id}" style="min-height:170px">
+    ${statusBar(t.status)}
+    <div class="tt-head">${prioIcon(t.priority)}<h3 class="t-title">${esc(t.title)}</h3></div>
+    ${n?`<div class="t-note"><div class="t-note-meta"><strong>${esc(n.person)}</strong>, ${fmtDT(n.at)}</div><p>${esc(n.text)}</p></div>`:''}
     <div class="t-foot">${progHTML(taskProgress(t))}
-      <div class="t-meta"><span>${cl}</span>${t.due?`<span class="${isLate(t.due,t.status)?'late':''}">${isLate(t.due,t.status)?'Overdue, ':'Due '}${fmt(t.due)}</span>`:''}</div></div>
+      <div class="t-meta"><span></span>${t.due?`<span class="${isLate(t.due,t.status)?'late':''}">${isLate(t.due,t.status)?'Overdue, ':'Due '}${fmt(t.due)}</span>`:''}</div></div>
   </a>`;
 }
 
@@ -494,7 +536,7 @@ function renderTask(pid,tid){
       <p class="desc editable" data-f="description" tabindex="0" role="button" title="Click to edit">${t.description?esc(t.description):'<span class="placeholder">Add a description</span>'}</p>
       <div class="facts">
         <div class="fact"><label for="tStatus">Status</label>${statusSelect('tStatus',t.status)}</div>
-        <div class="fact"><span class="k">Priority</span><span class="v prio editable" data-f="priority" data-p="${t.priority}" style="font-size:15px" tabindex="0" role="button" title="Click to edit">${PRIORITY[t.priority]}</span></div>
+        <div class="fact"><span class="k">Priority</span><span class="v prio editable" data-f="priority" data-p="${t.priority}" style="font-size:15px" tabindex="0" role="button" title="Click to edit">${prioIcon(t.priority)} ${PRIORITY[t.priority]}</span></div>
         <div class="fact"><span class="k">Due date</span><span class="v editable" data-f="due" style="${isLate(t.due,t.status)?'color:var(--s-blocked)':''}" tabindex="0" role="button" title="Click to edit">${t.due?(isLate(t.due,t.status)?'Overdue, ':'')+fmt(t.due):'<span class="placeholder">Set a date</span>'}</span></div>
       </div>
       ${progHTML(pc,true)}
@@ -511,10 +553,7 @@ function renderTask(pid,tid){
                :'<p class="empty">Break the task into steps. Once there is a checklist, progress is calculated from it.</p>'}
         <form class="addline" id="clForm"><input name="t" placeholder="Add a step" aria-label="New checklist step"><button class="btn" type="submit">Add</button></form>
       </section>
-      <section class="panel"><h2><label for="tNotes">Notes</label></h2>
-        <textarea id="tNotes" placeholder="Meeting notes, decisions, links: anything you learn while working on this task.">${esc(t.notes)}</textarea>
-        <p class="hint" id="notesHint">Saved automatically.</p>
-      </section>
+      ${notesPanel(t)}
     </div>`}</div>`;
   $('#tStatus').onchange=e=>{t.status=e.target.value; save(); renderTask(pid,tid); toast('Status changed to '+STATUS[t.status])};
   bindEditable(t,{title:{type:'text',label:'Task title',cls:'h1',required:true},description:{type:'textarea',label:'Description'},priority:{type:'select',label:'Priority',options:PRIORITY},due:{type:'date',label:'Due date'}},()=>renderTask(pid,tid));
@@ -524,7 +563,7 @@ function renderTask(pid,tid){
   document.querySelectorAll('[data-cl]').forEach(b=>b.onchange=()=>{t.checklist.find(c=>c.id===b.dataset.cl).done=b.checked; save(); renderTask(pid,tid)});
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{t.checklist=t.checklist.filter(c=>c.id!==b.dataset.rm); save(); renderTask(pid,tid)});
   $('#clForm').onsubmit=e=>{e.preventDefault(); const v=e.target.t.value.trim(); if(!v) return; t.checklist.push({id:uid('c'),text:v,done:false}); save(); renderTask(pid,tid); $('#clForm input').focus()};
-  let h; $('#tNotes').oninput=e=>{t.notes=e.target.value; clearTimeout(h); $('#notesHint').textContent='Saving…'; h=setTimeout(()=>{save(); $('#notesHint').textContent='Saved automatically.'},500)};
+  bindNotes(t,()=>renderTask(pid,tid));
 }
 
 /* ===== Files ===== */
@@ -648,6 +687,78 @@ window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',e=>{e.preventDefault(); if(e.dataTransfer?.files?.length) toast('Open the Files tab to upload files here.')});
 const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(b)});
 
+/* ===== Dates (DD.MM.YYYY) ===== */
+const pad2=n=>String(n).padStart(2,'0');
+const isoToDmy=s=>s?s.split('-').reverse().join('.'):'';
+function dmyToIso(v){
+  v=(v||'').trim(); if(!v) return '';
+  const m=/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/.exec(v); if(!m) return null;
+  const d=+m[1], mo=+m[2], y=+m[3], dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d) return null;
+  return `${y}-${pad2(mo)}-${pad2(d)}`;
+}
+const fmtDT=iso=>{const d=new Date(iso); return isNaN(d)?'':`${pad2(d.getDate())}.${pad2(d.getMonth()+1)}.${d.getFullYear()}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
+const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+function dateInputHTML(id,name,iso,extraCls){
+  return `<span class="datefield"><input type="text" ${id?`id="${id}"`:''} ${name?`name="${name}"`:''} class="${extraCls||''}" value="${isoToDmy(iso)}" placeholder="DD.MM.YYYY" inputmode="numeric" autocomplete="off" maxlength="10"><button type="button" class="cal-btn" aria-label="Pick a date from a calendar" title="Pick a date">${CAL}</button><input type="date" class="cal-native" tabindex="-1" aria-hidden="true"></span>`;
+}
+function wireDateField(wrap,onPick){
+  const txt=wrap.querySelector('input[type=text]'), nat=wrap.querySelector('.cal-native');
+  wrap.querySelector('.cal-btn').onclick=()=>{ nat.value=dmyToIso(txt.value)||''; try{nat.showPicker()}catch(e){nat.focus()} };
+  nat.onchange=()=>{ if(nat.value){ txt.value=isoToDmy(nat.value); onPick&&onPick() } };
+  txt.addEventListener('input',e=>{ if(e.inputType&&e.inputType.startsWith('delete')) return; const v=txt.value; if(/^\d{2}$/.test(v)||/^\d{1,2}\.\d{2}$/.test(v)) txt.value=v+'.' });
+}
+
+/* ===== Priority and status markers ===== */
+const PRIO_ICON={
+  high:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg>',
+  medium:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>',
+  low:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg>'
+};
+const prioIcon=p=>`<span class="prio-ic" data-p="${p}" role="img" aria-label="${PRIORITY[p]} priority" title="${PRIORITY[p]} priority">${PRIO_ICON[p]||''}</span>`;
+const statusBar=s=>`<span class="sbar" style="--sc:var(--s-${s})" title="${STATUS[s]}"></span><span class="sr">Status: ${STATUS[s]}.</span>`;
+const statusLegend=()=>`<div class="s-legend" aria-label="Status colors">${Object.entries(STATUS).map(([k,n])=>`<span><i style="background:var(--s-${k})"></i>${n}</span>`).join('')}</div>`;
+
+/* ===== Notes ===== */
+const me=()=>state.settings.userName?.trim()||'You';
+const notesNewest=t=>(t.notes||[]).slice().sort((a,b)=>b.at.localeCompare(a.at));
+const initials=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?';
+function knownPeople(){const s=new Set([me()]); state.tasks.forEach(t=>(t.notes||[]).forEach(n=>n.person&&s.add(n.person))); return [...s]}
+function notesPanel(t){
+  const ns=notesNewest(t);
+  return `<section class="panel"><h2>Notes</h2>
+    <form id="noteForm" class="note-form">
+      <label class="sr" for="noteText">New note</label>
+      <textarea id="noteText" name="text" rows="3" placeholder="What did you learn, decide or agree? Paste links here too."></textarea>
+      <div class="note-form-row"><label for="notePerson" class="k">Person</label><input id="notePerson" name="person" list="peopleList" value="${esc(me())}" autocomplete="off">
+        <datalist id="peopleList">${knownPeople().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+        <button class="btn" type="submit">Add note</button></div>
+      <p class="hint" style="margin:6px 0 0">Saved with the person and the current date and time. Ctrl+Enter adds the note.</p>
+    </form>
+    ${ns.length?`<ol class="notes">${ns.map(n=>`<li class="note" data-note="${n.id}">
+        <span class="avatar" aria-hidden="true">${esc(initials(n.person||''))}</span>
+        <div class="note-main"><div class="note-meta"><strong>${esc(n.person||'')}</strong><time datetime="${esc(n.at)}">${fmtDT(n.at)}</time>
+          <span class="note-acts"><button type="button" class="linkbtn" data-edit-note="${n.id}">Edit</button><button type="button" class="linkbtn" data-del-note="${n.id}">Delete</button></span></div>
+          <p class="note-text">${esc(n.text)}</p></div></li>`).join('')}</ol>`
+      :'<p class="empty" style="margin-top:16px">No notes yet.</p>'}
+  </section>`;
+}
+function bindNotes(t,rerender){
+  const form=$('#noteForm');
+  const submit=()=>{const text=form.text.value.trim(); if(!text){form.text.focus(); return} const person=form.person.value.trim()||me();
+    (t.notes||(t.notes=[])).push({id:uid('n'),person,text,at:new Date().toISOString()}); save(); rerender(); toast('Note added'); setTimeout(()=>$('#noteText')?.focus(),0)};
+  form.onsubmit=e=>{e.preventDefault(); submit()};
+  form.text.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault(); submit()}});
+  document.querySelectorAll('[data-del-note]').forEach(b=>b.onclick=()=>{if(confirm('Delete this note?')){t.notes=t.notes.filter(n=>n.id!==b.dataset.delNote); save(); rerender(); toast('Note deleted')}});
+  document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>{
+    const n=t.notes.find(x=>x.id===b.dataset.editNote), p=document.querySelector(`[data-note="${n.id}"] .note-text`);
+    const box=document.createElement('div'); box.innerHTML=`<textarea class="input" rows="3" aria-label="Edit note"></textarea><div class="note-form-row" style="justify-content:flex-end"><button type="button" class="btn ghost sm" data-c>Cancel</button><button type="button" class="btn sm" data-s>Save</button></div>`;
+    const ta=box.querySelector('textarea'); ta.value=n.text; p.replaceWith(box); ta.focus();
+    box.querySelector('[data-c]').onclick=rerender;
+    box.querySelector('[data-s]').onclick=()=>{const v=ta.value.trim(); if(v){n.text=v; save(); toast('Note saved')} rerender()};
+  });
+}
+
 /* ===== Project dashboard (12-column grid, powered by GridStack) ===== */
 const ICON={
   grip:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
@@ -746,6 +857,7 @@ function bindEditable(obj,spec,rerender){
   document.querySelectorAll('.editable[data-f]').forEach(el=>{
     const f=el.dataset.f, s=spec[f]; if(!s) return;
     const start=()=>{
+      if(s.type==='date') return startDate(el,obj,f,s,rerender);
       let inp;
       if(s.type==='textarea'){inp=document.createElement('textarea'); inp.value=obj[f]||''}
       else if(s.type==='select'){inp=document.createElement('select'); inp.innerHTML=Object.entries(s.options).map(([k,n])=>`<option value="${k}" ${k===obj[f]?'selected':''}>${n}</option>`).join('')}
@@ -768,6 +880,20 @@ function bindEditable(obj,spec,rerender){
   });
 }
 
+function startDate(el,obj,f,s,rerender){
+  const wrap=document.createElement('span'); wrap.className='inline-date'; wrap.innerHTML=dateInputHTML('','',obj[f],'inline-input');
+  el.replaceWith(wrap); const inp=wrap.querySelector('input[type=text]'); inp.setAttribute('aria-label',s.label+', day.month.year'); inp.focus(); inp.select();
+  let closed=false;
+  const close=(keep,fromBlur)=>{ if(closed) return;
+    if(keep){ const iso=dmyToIso(inp.value);
+      if(iso===null){ if(fromBlur){toast('Date not changed. Use DD.MM.YYYY, for example 31.01.2027')} else {toast('Enter the date as DD.MM.YYYY, for example 31.01.2027'); inp.focus(); return} }
+      else if(iso!==(obj[f]||'')){obj[f]=iso; save(); toast('Saved')} }
+    closed=true; rerender() };
+  wireDateField(wrap,()=>close(true));
+  inp.addEventListener('keydown',e=>{ if(e.key==='Escape'){e.preventDefault(); close(false)} else if(e.key==='Enter'){e.preventDefault(); close(true)} });
+  wrap.addEventListener('focusout',()=>setTimeout(()=>{ if(!wrap.contains(document.activeElement)) close(true,true) },250));
+}
+
 /* ===== Dialog forms ===== */
 const dlg=$('#dlg');
 function showDialog(html){dlg.innerHTML=html; if(!dlg.open) dlg.showModal()}
@@ -776,6 +902,7 @@ function field(f){
   const id='f_'+f.name, v=f.value??'';
   if(f.type==='textarea') return `<div class="field"><label for="${id}">${f.label}</label><textarea id="${id}" name="${f.name}" style="min-height:110px">${esc(v)}</textarea></div>`;
   if(f.type==='select') return `<div class="field"><label for="${id}">${f.label}</label><select id="${id}" name="${f.name}">${Object.entries(f.options).map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('')}</select></div>`;
+  if(f.type==='date') return `<div class="field"><label for="${id}">${f.label}</label>${dateInputHTML(id,f.name,v)}<span class="hint" style="margin:0">Day.Month.Year, for example 31.01.2027</span></div>`;
   return `<div class="field"><label for="${id}">${f.label}</label><input id="${id}" name="${f.name}" type="${f.type||'text'}" value="${esc(v)}" ${f.required?'required':''}></div>`;
 }
 function openForm({title,fields,submit,onSubmit,onDelete,deleteLabel}){
@@ -783,7 +910,12 @@ function openForm({title,fields,submit,onSubmit,onDelete,deleteLabel}){
     <form class="dlg-body" id="theForm">${fields.map(f=>Array.isArray(f)?`<div class="row2">${f.map(field).join('')}</div>`:field(f)).join('')}
     <div class="dlg-actions">${onDelete?`<button type="button" class="btn danger" id="delBtn">${deleteLabel}</button>`:''}<button type="button" class="btn ghost" data-close>Cancel</button><button class="btn" type="submit">${submit}</button></div></form>`);
   const form=$('#theForm');
-  form.onsubmit=e=>{e.preventDefault(); const v={}; fields.flat().forEach(f=>v[f.name]=form.elements[f.name].value.trim()); dlg.close(); onSubmit(v); save(); route()};
+  form.querySelectorAll('.datefield').forEach(w=>wireDateField(w));
+  form.onsubmit=e=>{e.preventDefault(); const v={};
+    for(const f of fields.flat()){ let val=form.elements[f.name].value.trim();
+      if(f.type==='date'){ val=dmyToIso(val); if(val===null){ toast('Enter the date as DD.MM.YYYY, for example 31.01.2027'); form.elements[f.name].focus(); return } }
+      v[f.name]=val }
+    dlg.close(); onSubmit(v); save(); route()};
   if(onDelete) $('#delBtn').onclick=()=>{if(confirm(deleteLabel+'? This cannot be undone.')){dlg.close(); onDelete(); save(); route()}};
   setTimeout(()=>form.querySelector('input,textarea,select')?.focus(),0);
 }
@@ -802,7 +934,7 @@ function taskForm(pid,t){
     fields:[{name:'title',label:'Title',value:v.title,required:true},{name:'description',label:'Description',type:'textarea',value:v.description},
       [{name:'status',label:'Status',type:'select',options:STATUS,value:v.status},{name:'priority',label:'Priority',type:'select',options:PRIORITY,value:v.priority}],
       {name:'due',label:'Due date',type:'date',value:v.due}],
-    onSubmit:d=>{ if(isNew){state.tasks.push({id:uid('t'),project:pid,progress:0,checklist:[],notes:'',...d}); toast('Task created')} else {Object.assign(t,d); toast('Changes saved')} },
+    onSubmit:d=>{ if(isNew){state.tasks.push({id:uid('t'),project:pid,progress:0,checklist:[],notes:[],...d}); toast('Task created')} else {Object.assign(t,d); toast('Changes saved')} },
     onDelete:isNew?null:()=>{state.tasks=state.tasks.filter(x=>x!==t); location.hash='#/p/'+pid; toast('Task deleted')},
     deleteLabel:'Delete task'});
 }
@@ -815,6 +947,7 @@ function openSettings(){
   showDialog(`<div class="dlg-head"><h2>Settings</h2><button class="x" data-close aria-label="Close">×</button></div>
     <div class="dlg-body">
       <div class="field"><label for="setTitle">Website title</label><input id="setTitle" value="${esc(s.title)}" maxlength="60"></div>
+      <div class="field"><label for="setName">Your name</label><input id="setName" value="${esc(s.userName||'')}" maxlength="60" placeholder="Shown on your notes"></div>
       <div class="field"><span class="k">Appearance</span><div class="seg" role="group" aria-label="Appearance">
         <button type="button" data-mode="light" aria-pressed="${s.mode==='light'}">${SUN} Light</button>
         <button type="button" data-mode="dark" aria-pressed="${s.mode==='dark'}">${MOON} Dark</button></div></div>
@@ -830,6 +963,7 @@ function openSettings(){
       <div class="dlg-actions"><button class="btn" data-close type="button">Done</button></div>
     </div>`);
   $('#setTitle').oninput=e=>{s.title=e.target.value; applyTheme(); save()};
+  $('#setName').oninput=e=>{s.userName=e.target.value; save()};
   dlg.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{s.mode=b.dataset.mode; save(); applyTheme(); dlg.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   dlg.querySelectorAll('[data-scheme]').forEach(b=>b.onclick=()=>{s.scheme=b.dataset.scheme; save(); applyTheme(); dlg.querySelectorAll('[data-scheme]').forEach(x=>x.setAttribute('aria-checked',x===b))});
   $('#expBtn').onclick=async()=>{toast('Preparing export…'); const files=[]; for(const f of state.files){let b=null; if(f.kind!=='link'){try{b=await FileStore.get(f.id)}catch(e){}} files.push(b?{...f,data:await blobToDataURL(b)}:f)}
