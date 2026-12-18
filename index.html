@@ -166,7 +166,53 @@ dialog::backdrop{background:rgba(28,28,28,.55)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--btn-bg);color:var(--btn-ink);padding:10px 18px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.show{opacity:1}
 
+/* Tabs */
+.tabs-bar{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:32px 0 20px;overflow-x:auto}
+.tabs-bar a{padding:10px 16px;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tabs-bar a:hover{color:var(--ink)}
+.tabs-bar a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs-bar .count{font-size:12px;min-width:22px;text-align:center;background:var(--track);padding:0 6px;color:var(--muted)}
+.tabs-bar a[aria-current="page"] .count{background:var(--accent);color:#fff}
+
+/* Files */
+.files-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.legend{white-space:nowrap;margin-left:6px}
+.chip-key{display:inline-block;width:8px;height:8px;background:var(--accent);margin:0 4px 0 8px;vertical-align:0}
+.chip-key.task{background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.dropzone{border:2px dashed var(--line);padding:16px;text-align:center;color:var(--muted);font-size:14px;margin-bottom:16px;transition:background-color .12s,border-color .12s}
+.dropzone.over{border-color:var(--accent);background:var(--accent-wash);color:var(--ink)}
+.flist{background:var(--surface);border:1px solid var(--line)}
+.frow{display:grid;grid-template-columns:minmax(200px,2fr) minmax(180px,2fr) 72px 104px 190px;gap:16px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.frow:first-child{border-top:0}
+.fhead{font-size:12px;color:var(--muted);padding-top:10px;padding-bottom:10px}
+.fname{display:flex;align-items:center;gap:10px;min-width:0}
+.ext{flex:none;min-width:40px;height:24px;padding:0 6px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:11px;font-weight:700}
+.linkish{background:none;border:0;padding:0;text-align:left;cursor:pointer;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.linkish:hover{text-decoration:underline;color:var(--accent-ink)}
+.flinks{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.chip{font-size:12px;padding:2px 8px;border:1px solid var(--line);text-decoration:none;color:var(--ink);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:hover{border-color:var(--accent)}
+.chip::before{content:"";display:inline-block;width:7px;height:7px;background:var(--accent);margin-right:6px;vertical-align:1px}
+.chip.task::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.muted{color:var(--muted);font-size:13px}
+.factions{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.btn.sm{padding:4px 10px;font-size:13px}
+.iconx{background:none;border:0;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 6px}
+.iconx:hover{color:var(--s-blocked)}
+.sr{position:absolute;left:-9999px}
+.linktree{max-height:50vh;overflow:auto;border:1px solid var(--line);padding:4px 14px}
+.lt-proj{padding:8px 0;border-top:1px solid var(--line)}
+.lt-proj:first-child{border-top:0}
+.lt-row{display:flex;align-items:center;gap:10px;padding:4px 0;cursor:pointer}
+.lt-row input{accent-color:var(--accent);width:17px;height:17px;margin:0;flex:none}
+.lt-p{font-weight:500}
+.lt-task{padding-left:28px;font-size:14px}
+
 @media (max-width:760px){
+  .frow{grid-template-columns:1fr auto;gap:8px 12px}
+  .fhead{display:none}
+  .frow .flinks{grid-column:1/-1;order:3}
+  .frow .factions{grid-column:1/-1;order:4;justify-content:flex-start}
   .top-inner{padding:10px 16px;gap:12px}
   .brandmark{gap:12px}
   .top .chaos-logo{width:42px;height:42px}
@@ -235,7 +281,7 @@ const SAMPLE = {
   ]
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
-function load(){try{const r=localStorage.getItem(KEY); if(r){const d=JSON.parse(r); d.settings={...SAMPLE.settings,...d.settings}; return d}}catch(e){} return clone(SAMPLE)}
+function load(){try{const r=localStorage.getItem(KEY); if(r){const d=JSON.parse(r); d.settings={...SAMPLE.settings,...d.settings}; if(!Array.isArray(d.files)){d.files=[]; d._seedFiles=true} return d}}catch(e){} const s=clone(SAMPLE); s.files=[]; s._seedFiles=true; return s}
 let state=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 
@@ -268,12 +314,19 @@ function applyTheme(){
 }
 
 /* ===== Router ===== */
+let curTab='';
 function route(){
+  const m=$('#main'); m.ondragenter=m.ondragover=m.ondragleave=m.ondrop=null;
   const parts=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+  curTab=''; if(parts[parts.length-1]==='files'){curTab='files'; parts.pop()}
   if(parts[0]==='p'&&proj(parts[1])){ if(parts[2]==='t'&&task(parts[3])) return renderTask(parts[1],parts[3]); return renderProject(parts[1]) }
   renderHome();
 }
-window.addEventListener('hashchange',()=>{route(); window.scrollTo(0,0)});
+let lastBase=location.hash.replace(/\/files$/,'');
+window.addEventListener('hashchange',()=>{const base=location.hash.replace(/\/files$/,''); route(); if(base!==lastBase) window.scrollTo(0,0); lastBase=base});
+function tabsHTML(base,tabs){
+  return `<nav class="tabs-bar" aria-label="Views">${tabs.map(([key,label,count])=>`<a href="${base}${key?'/'+key:''}" ${key===curTab?'aria-current="page"':''}>${label}${count!=null?`<span class="count">${count}</span>`:''}</a>`).join('')}</nav>`;
+}
 
 /* ===== Home: project tiles ===== */
 let showDone=true;
@@ -281,15 +334,19 @@ function renderHome(){
   const ps=state.projects.filter(p=>showDone||p.status!=='done');
   const open=state.projects.filter(p=>p.status!=='done').length;
   const attention=state.projects.filter(p=>p.status==='atrisk'||p.status==='blocked').length;
+  const scope={kind:'all'};
   $('#main').innerHTML=`
-    <h1>Projects</h1>
+    <h1>Overview</h1>
     <p class="lede">${open} open ${open===1?'project':'projects'}${attention?`, ${attention} ${attention===1?'needs':'need'} attention`:''}.</p>
-    <div class="section-head" style="margin-top:22px"><span></span>
+    ${tabsHTML('#',[['','Projects',state.projects.length],['files','Files',state.files.length]])}
+    ${curTab==='files'? filesView(scope) : `
+    <div class="section-head" style="margin-top:0"><span></span>
       <label class="meta" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="showDone" ${showDone?'checked':''} style="accent-color:var(--accent)"> Show finished projects</label></div>
     <div class="tiles">
       ${ps.map(projectTile).join('')}
       <button class="tile add" id="addProject" type="button"><span class="plus">${PLUS}</span>New project</button>
-    </div>`;
+    </div>`}`;
+  if(curTab==='files') return bindFiles(scope);
   $('#showDone').onchange=e=>{showDone=e.target.checked; renderHome()};
   $('#addProject').onclick=()=>projectForm();
 }
@@ -308,6 +365,7 @@ function projectTile(p){
 function renderProject(pid){
   const p=proj(pid);
   const ts=tasksOf(pid).sort((a,b)=>(a.status==='done')-(b.status==='done')||(a.due||'9').localeCompare(b.due||'9'));
+  const scope={kind:'p',id:pid};
   $('#main').innerHTML=`
     <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Projects</a><span>/</span><span>${esc(p.title)}</span></nav>
     <section class="detail">
@@ -321,14 +379,16 @@ function renderProject(pid){
       ${progHTML(projectProgress(pid),true)}
       <div class="detail-foot"><p class="hint">Progress is the average progress of the tasks below. Click any field to change it.</p><button class="btn danger" id="delProject" type="button">Delete project</button></div>
     </section>
-    <div class="section-head"><h2>Tasks</h2><span class="meta">${ts.length} ${ts.length===1?'task':'tasks'}</span></div>
+    ${tabsHTML('#/p/'+pid,[['','Tasks',ts.length],['files','Files',filesFor(scope).length]])}
+    ${curTab==='files'? filesView(scope) : `
     <div class="tiles">
       ${ts.map(taskTile).join('')}
       <button class="tile add" id="addTask" type="button"><span class="plus">${PLUS}</span>New task</button>
-    </div>`;
+    </div>`}`;
   $('#pStatus').onchange=e=>{p.status=e.target.value; save(); renderProject(pid); toast('Status changed to '+STATUS[p.status])};
   bindEditable(p,{title:{type:'text',label:'Project title',cls:'h1',required:true},description:{type:'textarea',label:'Description'},due:{type:'date',label:'Due date'}},()=>renderProject(pid));
-  $('#delProject').onclick=()=>{if(confirm('Delete this project and all its tasks? This cannot be undone.')){state.projects=state.projects.filter(x=>x!==p); state.tasks=state.tasks.filter(x=>x.project!==pid); save(); location.hash='#/'; toast('Project deleted')}};
+  $('#delProject').onclick=()=>{if(confirm('Delete this project and all its tasks? Its files stay in your file list. This cannot be undone.')){const gone=new Set([pid,...tasksOf(pid).map(t=>t.id)]); state.projects=state.projects.filter(x=>x!==p); state.tasks=state.tasks.filter(x=>x.project!==pid); state.files.forEach(f=>f.links=f.links.filter(l=>!gone.has(l.id))); save(); location.hash='#/'; toast('Project deleted')}};
+  if(curTab==='files') return bindFiles(scope);
   $('#addTask').onclick=()=>taskForm(pid);
 }
 function taskTile(t){
@@ -344,6 +404,7 @@ function taskTile(t){
 /* ===== Task page ===== */
 function renderTask(pid,tid){
   const p=proj(pid), t=task(tid), hasCl=t.checklist.length>0, pc=taskProgress(t);
+  const scope={kind:'t',id:tid};
   $('#main').innerHTML=`
     <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Projects</a><span>/</span><a href="#/p/${pid}">${esc(p.title)}</a><span>/</span><span>${esc(t.title)}</span></nav>
     <section class="detail">
@@ -360,7 +421,9 @@ function renderTask(pid,tid){
         : `<label class="hint" for="tProg" style="display:block;margin-top:12px">Drag to set progress</label><input type="range" id="tProg" min="0" max="100" step="5" value="${t.progress||0}" style="max-width:720px">`}
       <div class="detail-foot"><p class="hint">Click any field to change it.</p><button class="btn danger" id="delTask" type="button">Delete task</button></div>
     </section>
-    <div class="cols">
+    ${tabsHTML(`#/p/${pid}/t/${tid}`,[['','Checklist and notes'],['files','Files',filesFor(scope).length]])}
+    ${curTab==='files'? filesView(scope) : `
+    <div class="cols" style="margin-top:0">
       <section class="panel"><h2>Checklist</h2>
         ${hasCl?`<div>${t.checklist.map(c=>`<div class="check ${c.done?'done':''}"><input type="checkbox" id="${c.id}" data-cl="${c.id}" ${c.done?'checked':''}><span><label for="${c.id}">${esc(c.text)}</label></span><button class="rm" data-rm="${c.id}" aria-label="Remove ${esc(c.text)}">×</button></div>`).join('')}</div>`
                :'<p class="empty">Break the task into steps. Once there is a checklist, progress is calculated from it.</p>'}
@@ -370,16 +433,128 @@ function renderTask(pid,tid){
         <textarea id="tNotes" placeholder="Meeting notes, decisions, links: anything you learn while working on this task.">${esc(t.notes)}</textarea>
         <p class="hint" id="notesHint">Saved automatically.</p>
       </section>
-    </div>`;
+    </div>`}`;
   $('#tStatus').onchange=e=>{t.status=e.target.value; save(); renderTask(pid,tid); toast('Status changed to '+STATUS[t.status])};
   bindEditable(t,{title:{type:'text',label:'Task title',cls:'h1',required:true},description:{type:'textarea',label:'Description'},priority:{type:'select',label:'Priority',options:PRIORITY},due:{type:'date',label:'Due date'}},()=>renderTask(pid,tid));
-  $('#delTask').onclick=()=>{if(confirm('Delete this task? This cannot be undone.')){state.tasks=state.tasks.filter(x=>x!==t); save(); location.hash='#/p/'+pid; toast('Task deleted')}};
+  $('#delTask').onclick=()=>{if(confirm('Delete this task? Its files stay in your file list. This cannot be undone.')){state.tasks=state.tasks.filter(x=>x!==t); state.files.forEach(f=>f.links=f.links.filter(l=>l.id!==tid)); save(); location.hash='#/p/'+pid; toast('Task deleted')}};
   const r=$('#tProg'); if(r){r.oninput=e=>{t.progress=+e.target.value; document.querySelector('.detail .prog i').style.width=t.progress+'%'; document.querySelector('.detail .pct').textContent=t.progress+'%'}; r.onchange=()=>{save(); toast('Progress saved')}}
+  if(curTab==='files') return bindFiles(scope);
   document.querySelectorAll('[data-cl]').forEach(b=>b.onchange=()=>{t.checklist.find(c=>c.id===b.dataset.cl).done=b.checked; save(); renderTask(pid,tid)});
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{t.checklist=t.checklist.filter(c=>c.id!==b.dataset.rm); save(); renderTask(pid,tid)});
   $('#clForm').onsubmit=e=>{e.preventDefault(); const v=e.target.t.value.trim(); if(!v) return; t.checklist.push({id:uid('c'),text:v,done:false}); save(); renderTask(pid,tid); $('#clForm input').focus()};
   let h; $('#tNotes').oninput=e=>{t.notes=e.target.value; clearTimeout(h); $('#notesHint').textContent='Saving…'; h=setTimeout(()=>{save(); $('#notesHint').textContent='Saved automatically.'},500)};
 }
+
+/* ===== Files ===== */
+const FileStore={
+  db:null,
+  open(){ if(this.db) return Promise.resolve(this.db); return new Promise((res,rej)=>{const r=indexedDB.open('pmops-files',1); r.onupgradeneeded=()=>r.result.createObjectStore('blobs'); r.onsuccess=()=>{this.db=r.result; res(this.db)}; r.onerror=()=>rej(r.error)}) },
+  async run(mode,fn){ const db=await this.open(); return new Promise((res,rej)=>{const tx=db.transaction('blobs',mode); const q=fn(tx.objectStore('blobs')); tx.oncomplete=()=>res(q.result); tx.onerror=tx.onabort=()=>rej(tx.error||q.error)}) },
+  put(id,blob){return this.run('readwrite',s=>s.put(blob,id))},
+  get(id){return this.run('readonly',s=>s.get(id))},
+  del(id){return this.run('readwrite',s=>s.delete(id))},
+  clear(){return this.run('readwrite',s=>s.clear())}
+};
+const SAMPLE_FILES=[
+  {name:'Team lead interview guide.txt', type:'text/plain', added:'2026-12-11', links:[{kind:'p',id:'p1'},{kind:'t',id:'t1'}],
+   content:'Interview guide for team leads\n\n1. How does a new idea reach your team?\n2. Who decides what gets built next, and how?\n3. When do designers and engineers get involved?\n4. What does "ready for development" mean in your team?\n5. How do you know a release was successful?\n'},
+  {name:'Tool survey results.csv', type:'text/csv', added:'2026-12-16', links:[{kind:'p',id:'p2'},{kind:'t',id:'t4'}],
+   content:'Tool,Used by,Purpose\nJira,23,Delivery tracking\nProductboard,9,Roadmaps\nMiro,21,Workshops\nConfluence,23,Documentation\n'},
+  {name:'Onboarding ideas.md', type:'text/markdown', added:'2026-12-15', links:[{kind:'p',id:'p3'}],
+   content:'# Onboarding ideas\n\n- Buddy for the first six weeks\n- Reading list: product process, PRD template, tool guide\n- First project: a small, well-scoped improvement\n'}
+];
+async function seedSampleFiles(){
+  for(const s of SAMPLE_FILES){
+    const links=s.links.filter(l=>l.kind==='p'?proj(l.id):task(l.id)); const id=uid('f'); const blob=new Blob([s.content],{type:s.type});
+    try{ await FileStore.put(id,blob); state.files.push({id,name:s.name,size:blob.size,type:s.type,added:s.added,links}) }catch(e){}
+  }
+}
+const fmtSize=b=>b<1024?b+' B':b<1048576?Math.round(b/1024)+' KB':(b/1048576).toFixed(1)+' MB';
+const extOf=n=>{const m=/\.([a-z0-9]{1,5})$/i.exec(n); return m?m[1].toLowerCase():'file'};
+const liveLinks=f=>f.links.filter(l=>l.kind==='p'?proj(l.id):task(l.id));
+function filesFor(scope){
+  if(scope.kind==='all') return state.files;
+  if(scope.kind==='t') return state.files.filter(f=>f.links.some(l=>l.kind==='t'&&l.id===scope.id));
+  const tids=new Set(tasksOf(scope.id).map(t=>t.id));
+  return state.files.filter(f=>f.links.some(l=>(l.kind==='p'&&l.id===scope.id)||(l.kind==='t'&&tids.has(l.id))));
+}
+function linkChip(l){
+  if(l.kind==='p'){const p=proj(l.id); return `<a class="chip" href="#/p/${p.id}" title="Project">${esc(p.title)}</a>`}
+  const t=task(l.id), p=proj(t.project); return `<a class="chip task" href="#/p/${p.id}/t/${t.id}" title="Task in ${esc(p.title)}">${esc(t.title)}</a>`;
+}
+function filesView(scope){
+  const fs=filesFor(scope).slice().sort((a,b)=>b.added.localeCompare(a.added)||a.name.localeCompare(b.name));
+  const where={all:'your file list',p:'this project',t:'this task'}[scope.kind];
+  const intro={all:'All files from every project and task. Files you upload here are not linked yet: use Link to add them to projects or tasks.',
+               p:'Files linked to this project or to any of its tasks.', t:'Files linked to this task.'}[scope.kind];
+  return `<div class="files-head"><p class="hint" style="margin:0;max-width:64ch">${intro} <span class="legend"><span class="chip-key"></span>project <span class="chip-key task"></span>task</span></p>
+      <button class="btn" id="uploadBtn" type="button">Upload files</button><input type="file" id="fileInput" multiple hidden></div>
+    <div class="dropzone" id="dropzone">Drop files here to add them to ${where}</div>
+    ${fs.length?`<div class="flist" role="table" aria-label="Files">
+      <div class="frow fhead" role="row"><span role="columnheader">Name</span><span role="columnheader">Linked to</span><span role="columnheader">Size</span><span role="columnheader">Added</span><span role="columnheader"><span class="sr">Actions</span></span></div>
+      ${fs.map(f=>{const ls=liveLinks(f); return `<div class="frow" role="row">
+        <span role="cell" class="fname"><span class="ext" aria-hidden="true">${esc(extOf(f.name))}</span><button class="linkish" data-open-file="${f.id}" title="Open ${esc(f.name)}">${esc(f.name)}</button></span>
+        <span role="cell" class="flinks">${ls.length?ls.map(linkChip).join(''):'<span class="muted">Not linked</span>'}</span>
+        <span role="cell" class="muted">${fmtSize(f.size)}</span>
+        <span role="cell" class="muted">${fmt(f.added)}</span>
+        <span role="cell" class="factions"><button class="btn ghost sm" type="button" data-link-file="${f.id}">Link</button><button class="btn ghost sm" type="button" data-dl-file="${f.id}">Download</button><button class="iconx" type="button" data-del-file="${f.id}" aria-label="Delete ${esc(f.name)}" title="Delete file">×</button></span>
+      </div>`}).join('')}</div>`
+    :`<p class="empty">No files here yet. Upload a file or drop it on the box above.</p>`}`;
+}
+function bindFiles(scope){
+  const inp=$('#fileInput'), dz=$('#dropzone'), m=$('#main');
+  $('#uploadBtn').onclick=()=>inp.click();
+  inp.onchange=()=>{const list=[...inp.files]; inp.value=''; uploadFiles(list,scope)};
+  const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+  m.ondragenter=m.ondragover=e=>{if(hasFiles(e)){e.preventDefault(); dz.classList.add('over')}};
+  m.ondragleave=e=>{if(!m.contains(e.relatedTarget)) dz.classList.remove('over')};
+  m.ondrop=e=>{if(!e.dataTransfer?.files?.length) return; e.preventDefault(); e.stopPropagation(); dz.classList.remove('over'); uploadFiles([...e.dataTransfer.files],scope)};
+}
+async function uploadFiles(list,scope){
+  if(!list.length) return;
+  const links=scope.kind==='all'?[]:[{kind:scope.kind,id:scope.id}]; let ok=0;
+  for(const f of list){
+    const id=uid('f');
+    try{ await FileStore.put(id,f); state.files.push({id,name:f.name,size:f.size,type:f.type||'',added:todayISO(),links:clone(links)}); ok++ }
+    catch(e){ toast(`${f.name} could not be saved. Your browser storage may be full.`) }
+  }
+  save(); try{navigator.storage?.persist?.()}catch(e){}
+  route(); if(ok) toast(ok===1?'File uploaded':ok+' files uploaded');
+}
+async function openFile(id,download){
+  const f=state.files.find(x=>x.id===id); let blob=null; try{blob=await FileStore.get(id)}catch(e){}
+  if(!blob){toast('This file is missing from your browser storage.'); return}
+  const url=URL.createObjectURL(blob);
+  const viewable=/^(image\/|application\/pdf|text\/|video\/|audio\/)/.test(blob.type||f.type);
+  if(download||!viewable||!window.open(url,'_blank')){const a=document.createElement('a'); a.href=url; a.download=f.name; document.body.appendChild(a); a.click(); a.remove()}
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function linkDialog(id){
+  const f=state.files.find(x=>x.id===id); const has=(k,i)=>f.links.some(l=>l.kind===k&&l.id===i);
+  showDialog(`<div class="dlg-head"><h2>Link file</h2><button class="x" data-close aria-label="Close">×</button></div>
+    <form class="dlg-body" id="linkForm">
+      <p class="hint" style="margin:0 0 12px">Choose where <strong>${esc(f.name)}</strong> should appear. A file can be linked to as many projects and tasks as you like.</p>
+      ${state.projects.length?`<input class="input" id="linkFilter" placeholder="Filter projects and tasks" aria-label="Filter projects and tasks" style="margin-bottom:10px">
+      <div class="linktree">${state.projects.map(p=>`<div class="lt-proj" data-txt="${esc((p.title+' '+tasksOf(p.id).map(t=>t.title).join(' ')).toLowerCase())}">
+        <label class="lt-row"><input type="checkbox" data-kind="p" value="${p.id}" ${has('p',p.id)?'checked':''}><span class="lt-p">${esc(p.title)}</span></label>
+        ${tasksOf(p.id).map(t=>`<label class="lt-row lt-task"><input type="checkbox" data-kind="t" value="${t.id}" ${has('t',t.id)?'checked':''}><span>${esc(t.title)}</span></label>`).join('')}</div>`).join('')}</div>`
+      :'<p class="empty">Create a project first, then link files to it.</p>'}
+      <div class="dlg-actions" style="margin-top:16px"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn" type="submit">Save links</button></div>
+    </form>`);
+  const fl=$('#linkFilter'); if(fl){fl.oninput=e=>{const q=e.target.value.toLowerCase().trim(); dlg.querySelectorAll('.lt-proj').forEach(d=>d.hidden=!!q&&!d.dataset.txt.includes(q))}; setTimeout(()=>fl.focus(),0)}
+  $('#linkForm').onsubmit=e=>{e.preventDefault(); f.links=[...dlg.querySelectorAll('.linktree input:checked')].map(c=>({kind:c.dataset.kind,id:c.value})); save(); dlg.close(); route(); toast('Links saved')};
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-open-file],[data-dl-file],[data-link-file],[data-del-file]'); if(!b) return;
+  if(b.dataset.openFile) return openFile(b.dataset.openFile,false);
+  if(b.dataset.dlFile) return openFile(b.dataset.dlFile,true);
+  if(b.dataset.linkFile) return linkDialog(b.dataset.linkFile);
+  const f=state.files.find(x=>x.id===b.dataset.delFile);
+  if(f&&confirm(`Delete "${f.name}" everywhere it is linked? This cannot be undone.`)){FileStore.del(f.id).catch(()=>{}); state.files=state.files.filter(x=>x!==f); save(); route(); toast('File deleted')}
+});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{e.preventDefault(); if(e.dataTransfer?.files?.length) toast('Open the Files tab to upload files here.')});
+const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(b)});
 
 /* ===== Inline editing ===== */
 function bindEditable(obj,spec,rerender){
@@ -465,21 +640,27 @@ function openSettings(){
           <span class="ramp" aria-hidden="true">${[0,1,2,3,5,6].map(i=>`<i style="background:${sc.c[i]}"></i>`).join('')}</span></button>`).join('')}
       </div></div>
       <hr class="settings-sep">
-      <div class="field"><span class="k">Your data</span><p class="hint" style="margin:0 0 8px">In this prototype your projects are saved in this browser only. Export them to keep a copy or move them to another computer.</p>
+      <div class="field"><span class="k">Your data</span><p class="hint" style="margin:0 0 8px">In this prototype your projects, tasks and files are saved in this browser only. Export them to keep a copy or move them to another computer. The export includes your files.</p>
         <div class="datarow"><button class="btn ghost" id="expBtn" type="button">Export data</button><button class="btn ghost" id="impBtn" type="button">Import data</button><button class="btn ghost" id="resetBtn" type="button">Restore sample data</button><input type="file" id="impFile" accept="application/json" hidden></div></div>
       <div class="dlg-actions"><button class="btn" data-close type="button">Done</button></div>
     </div>`);
   $('#setTitle').oninput=e=>{s.title=e.target.value; applyTheme(); save()};
   dlg.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{s.mode=b.dataset.mode; save(); applyTheme(); dlg.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   dlg.querySelectorAll('[data-scheme]').forEach(b=>b.onclick=()=>{s.scheme=b.dataset.scheme; save(); applyTheme(); dlg.querySelectorAll('[data-scheme]').forEach(x=>x.setAttribute('aria-checked',x===b))});
-  $('#expBtn').onclick=()=>{const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download=`pm-ops-data-${todayISO()}.json`; a.click(); toast('Data exported')};
+  $('#expBtn').onclick=async()=>{toast('Preparing export…'); const files=[]; for(const f of state.files){let b=null; try{b=await FileStore.get(f.id)}catch(e){} files.push(b?{...f,data:await blobToDataURL(b)}:f)}
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({...state,files})],{type:'application/json'})); a.download=`pm-ops-data-${todayISO()}.json`; a.click(); toast('Data exported')};
   $('#impBtn').onclick=()=>$('#impFile').click();
-  $('#impFile').onchange=e=>{const f=e.target.files[0]; if(!f) return; f.text().then(txt=>{try{const d=JSON.parse(txt); if(!Array.isArray(d.projects)||!Array.isArray(d.tasks)) throw 0; state={settings:{...SAMPLE.settings,...d.settings},projects:d.projects,tasks:d.tasks}; save(); applyTheme(); dlg.close(); route(); toast('Data imported')}catch(err){toast('That file is not an export from this tool. Choose a .json file you exported here.')}})};
-  $('#resetBtn').onclick=()=>{if(confirm('Replace all your projects and tasks with the sample data? This cannot be undone.')){const keep=state.settings; state=clone(SAMPLE); state.settings=keep; save(); dlg.close(); route(); toast('Sample data restored')}};
+  $('#impFile').onchange=async e=>{const f=e.target.files[0]; if(!f) return; e.target.value='';
+    let d; try{d=JSON.parse(await f.text()); if(!Array.isArray(d.projects)||!Array.isArray(d.tasks)) throw 0}catch(err){toast('That file is not an export from this tool. Choose a .json file you exported here.'); return}
+    if(!confirm('Replace everything in this browser with the imported data?')) return;
+    try{await FileStore.clear()}catch(err){}
+    const files=[]; for(const x of (d.files||[])){const {data,...meta}=x; if(data){try{await FileStore.put(meta.id,await (await fetch(data)).blob())}catch(err){}} files.push({links:[],...meta})}
+    state={settings:{...SAMPLE.settings,...d.settings},projects:d.projects,tasks:d.tasks,files}; save(); applyTheme(); dlg.close(); route(); toast('Data imported')};
+  $('#resetBtn').onclick=async()=>{if(confirm('Replace all your projects, tasks and files with the sample data? This cannot be undone.')){const keep=state.settings; try{await FileStore.clear()}catch(e){} state=clone(SAMPLE); state.settings=keep; state.files=[]; await seedSampleFiles(); save(); dlg.close(); route(); toast('Sample data restored')}};
 }
 $('#settingsBtn').onclick=openSettings;
 
-applyTheme(); route();
+(async()=>{ const seed=state._seedFiles; delete state._seedFiles; applyTheme(); route(); if(seed){ await seedSampleFiles(); save(); route() } })();
 </script>
 </body>
 </html>
