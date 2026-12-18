@@ -18,7 +18,7 @@
   --btn-bg:#1C1C1C; --btn-ink:#FFFFFF;
   --a0:#850305; --a1:#B5161C; --a2:#E1161C; --a4:#E74549; --a6:#F6B9BB; --a7:#FFE8E8;
   --accent:var(--a2); --accent-ink:var(--a0); --accent-wash:var(--a7);
-  --s-notstarted:#ABABAB; --s-inprogress:#0DB5FF; --s-atrisk:#F3712B; --s-blocked:#E1161C; --s-done:#77B22A;
+  --c-danger:#E1161C; --c-warn:#F3712B; --c-ok:#77B22A; --c-info:#0DB5FF; --s-notstarted:#ABABAB; --s-inprogress:#0DB5FF; --s-atrisk:#F3712B; --s-blocked:#E1161C; --s-done:#77B22A;
 }
 [data-mode="dark"]{
   --bg:#1C1C1C; --surface:#2B2B2B; --ink:#FFFFFF; --muted:#ABABAB; --line:#3B3B3B; --track:#3B3B3B;
@@ -77,7 +77,7 @@ h2{font-size:18px;font-weight:500;margin:0}
 .btn:hover{opacity:.88}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.ghost:hover{border-color:var(--ink);opacity:1}
-.btn.danger{background:transparent;border-color:transparent;color:var(--s-blocked);padding-left:0}
+.btn.danger{background:transparent;border-color:transparent;color:var(--c-danger);padding-left:0}
 
 /* Status */
 .status{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;white-space:nowrap}
@@ -104,8 +104,18 @@ h2{font-size:18px;font-weight:500;margin:0}
 .tile .t-desc{font-size:14px;color:var(--muted);font-weight:300;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .t-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
 .tile .t-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-.tile .late{color:var(--s-blocked);font-weight:500}
+.tile .late{color:var(--c-danger);font-weight:500}
 .tile.is-done{opacity:.62}
+.st-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.st-row{display:flex;align-items:center;gap:10px}
+.st-row input[type=color]{width:34px;height:34px;padding:2px;border:1px solid var(--line);background:var(--surface);cursor:pointer;flex:none}
+.st-row .st-name{flex:1;min-width:90px;border:1px solid var(--line);background:var(--surface);padding:7px 10px;border-radius:2px}
+.st-flag{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;cursor:pointer}
+.st-flag input{accent-color:var(--accent);margin:0}
+.st-order{display:flex;flex:none}
+dialog.wide{width:min(720px,94vw)}
+@media (max-width:760px){.st-row{flex-wrap:wrap}.st-row .st-name{flex-basis:calc(100% - 50px)}}
+
 .menu-wrap{position:relative;display:flex;align-items:center}
 .menu{position:absolute;right:0;top:calc(100% + 6px);min-width:190px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px 0;z-index:30}
 .menu[hidden]{display:none}
@@ -124,7 +134,7 @@ h2{font-size:18px;font-weight:500;margin:0}
 .pchip.is-done{opacity:.6}
 .resp-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-top:6px}
 .resp-prog{flex:1;display:flex;flex-direction:column;gap:4px;max-width:260px}
-.callout-note{margin-top:20px;border-left:4px solid var(--s-atrisk);background:var(--surface);padding:14px 18px;font-size:14px}
+.callout-note{margin-top:20px;border-left:4px solid var(--c-warn);background:var(--surface);padding:14px 18px;font-size:14px}
 .callout-note strong{font-weight:500}
 .sq-dot{width:8px;height:14px;flex:none}
 .resp-fact .pchip{font-size:13px}
@@ -148,7 +158,7 @@ h2{font-size:18px;font-weight:500;margin:0}
 .bd-legend i{display:inline-block}
 .lg-line{width:16px;height:2px;background:var(--accent)}
 .lg-ring{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink)}
-.lg-dot{width:10px;height:10px;border-radius:50%;background:var(--s-done)}
+.lg-dot{width:10px;height:10px;border-radius:50%;background:var(--c-ok)}
 .lg-today{width:0;height:14px;border-left:2px dashed var(--ink)}
 .lg-due{width:0;height:14px;border-left:2px solid var(--muted)}
 .bd-chart{position:relative;width:100%}
@@ -160,7 +170,7 @@ h2{font-size:18px;font-weight:500;margin:0}
 .bd-area{fill:var(--accent);opacity:.12}
 .bd-line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
 .bd-add{fill:var(--surface);stroke:var(--ink);stroke-width:2}
-.bd-done{fill:var(--s-done);stroke:var(--surface);stroke-width:2}
+.bd-done{fill:var(--c-ok);stroke:var(--surface);stroke-width:2}
 .bd-today{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3}
 .bd-due{stroke:var(--muted);stroke-width:1.5}
 .bd-cross{stroke:var(--muted);stroke-width:1}
@@ -180,8 +190,8 @@ h2{font-size:18px;font-weight:500;margin:0}
 .tt-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
 .prio-ic{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;color:var(--muted);border:1.5px solid currentColor;vertical-align:-5px}
 .prio-ic svg{width:14px;height:14px}
-.prio-ic[data-p="high"]{color:var(--s-blocked)}
-.prio-ic[data-p="low"]{color:var(--s-inprogress)}
+.prio-ic[data-p="high"]{color:var(--c-danger)}
+.prio-ic[data-p="low"]{color:var(--c-info)}
 .tt-head .prio-ic{margin-top:1px}
 .t-note{font-size:13px;border-left:2px solid var(--line);padding-left:10px}
 .t-note-meta{color:var(--muted);font-size:12px}
@@ -221,7 +231,7 @@ h2{font-size:18px;font-weight:500;margin:0}
 .tile.add .plus{width:52px;height:52px;background:var(--accent);color:#fff;display:grid;place-items:center}
 .tile.add .plus svg{width:26px;height:26px}
 .prio{font-size:12px;font-weight:500;color:var(--muted)}
-.prio[data-p="high"]{color:var(--s-blocked)}
+.prio[data-p="high"]{color:var(--c-danger)}
 
 /* Detail header */
 .detail{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);padding:24px 28px 26px}
@@ -327,7 +337,7 @@ dialog::backdrop{background:rgba(28,28,28,.55)}
 .factions{display:flex;gap:6px;justify-content:flex-end;align-items:center}
 .btn.sm{padding:4px 10px;font-size:13px}
 .iconx{background:none;border:0;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 6px}
-.iconx:hover{color:var(--s-blocked)}
+.iconx:hover{color:var(--c-danger)}
 .sr{position:absolute;left:-9999px}
 .flist.has-dash .frow{grid-template-columns:minmax(180px,2fr) minmax(160px,2fr) 64px 100px 330px}
 .btn.is-off{opacity:.4;cursor:not-allowed}
@@ -442,7 +452,8 @@ const SCHEMES = {
   cloud:  {name:'Cloud',            c:['#085982','#1681BD','#17A2DF','#0DB5FF','#74D3FC','#BAECFF','#EBF8FF']},
   cosmos: {name:'Cosmos',           c:['#401967','#623287','#714AB5','#8365BA','#A78DD4','#DACAF0','#EFECF4']}
 };
-const STATUS = {notstarted:'Not started', inprogress:'In progress', atrisk:'At risk', blocked:'Blocked', done:'Done'};
+let STATUS = {};
+const DEFAULT_STATUSES=[{id:'notstarted',name:'Not started',color:'#ABABAB'},{id:'inprogress',name:'In progress',color:'#0DB5FF'},{id:'atrisk',name:'At risk',color:'#F3712B',attention:true},{id:'blocked',name:'Blocked',color:'#E1161C',attention:true},{id:'done',name:'Done',color:'#77B22A',done:true}];
 const PRIORITY = {low:'Low', medium:'Medium', high:'High'};
 
 /* ===== Data ===== */
@@ -477,6 +488,7 @@ const SAMPLE_PROFILE={name:'',jobTitle:'Product Management Ops',department:'',ma
   {id:'r2',title:'Tools for product managers',description:'Own the PM tool stack: choose, configure and retire tools, and keep costs under control.',projects:['p2']},
   {id:'r3',title:'Education and onboarding',description:'Help new PMs become productive quickly and keep growing the craft of all PMs.',projects:['p3','p4']}]};
 function migrate(d){
+  d.settings=d.settings||{}; d.settings.statuses=JSON.parse(JSON.stringify(Array.isArray(d.settings.statuses)&&d.settings.statuses.length?d.settings.statuses:DEFAULT_STATUSES));
   if(!d.profile){ d.profile=JSON.parse(JSON.stringify(SAMPLE_PROFILE)); const ids=new Set((d.projects||[]).map(p=>p.id)); d.profile.responsibilities.forEach(r=>r.projects=r.projects.filter(i=>ids.has(i))) }
   const now=new Date(), today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   (d.tasks||[]).forEach(x=>{
@@ -499,12 +511,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=p=>p+Math.random().toString(36).slice(2,9);
 const todayISO=()=>{const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const fmt=s=>s?String(s).slice(0,10).split('-').reverse().join('.'):'';
-const isLate=(due,status)=>due&&status!=='done'&&due<todayISO();
+const isLate=(due,status)=>due&&!isDoneS(status)&&due<todayISO();
 const proj=id=>state.projects.find(p=>p.id===id);
 const task=id=>state.tasks.find(t=>t.id===id);
 const tasksOf=pid=>state.tasks.filter(t=>t.project===pid);
-function taskProgress(t){ if(t.status==='done') return 100; if(t.checklist?.length) return Math.round(t.checklist.filter(c=>c.done).length/t.checklist.length*100); return t.progress||0 }
-function projectProgress(pid){const ts=tasksOf(pid); if(!ts.length) return proj(pid)?.status==='done'?100:0; return Math.round(ts.reduce((s,t)=>s+taskProgress(t),0)/ts.length)}
+function taskProgress(t){ if(isDoneS(t.status)) return 100; if(t.checklist?.length) return Math.round(t.checklist.filter(c=>c.done).length/t.checklist.length*100); return t.progress||0 }
+function projectProgress(pid){const ts=tasksOf(pid); if(!ts.length) return isDoneS(proj(pid)?.status)?100:0; return Math.round(ts.reduce((s,t)=>s+taskProgress(t),0)/ts.length)}
 const statusTag=s=>`<span class="status" style="--c:var(--s-${s})">${STATUS[s]}</span>`;
 const progHTML=(p,big)=>`<div class="prog ${big?'big':''}"><div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress"><i style="width:${p}%"></i></div><span class="pct">${p}%</span></div>`;
 const statusSelect=(id,val)=>`<span class="status-wrap" style="--c:var(--s-${val})"><span class="sq" aria-hidden="true"></span><select class="status-select" id="${id}" aria-label="Status">${Object.entries(STATUS).map(([k,n])=>`<option value="${k}" ${k===val?'selected':''}>${n}</option>`).join('')}</select></span>`;
@@ -517,6 +529,7 @@ function applyTheme(){
   r.dataset.mode=s.mode;
   const c=sc.c; r.style.setProperty('--a0',c[0]); r.style.setProperty('--a1',c[1]); r.style.setProperty('--a2',c[2]); r.style.setProperty('--a4',c[3]); r.style.setProperty('--a6',c[5]); r.style.setProperty('--a7',c[6]);
   $('#brandLogo').innerHTML = `<span class="chaos-logo" role="img" aria-label="Chaos"><img src="${WORDMARK}" alt=""></span>`;
+  rebuildStatuses();
   $('#siteTitle').textContent=s.title||'Untitled';
   document.title=s.title||'Untitled';
 }
@@ -546,9 +559,9 @@ function setHeader(crumbs,base,tabs){
 /* ===== Home: project tiles ===== */
 let showDone=true;
 function renderHome(){
-  const ps=state.projects.filter(p=>showDone||p.status!=='done');
-  const open=state.projects.filter(p=>p.status!=='done').length;
-  const attention=state.projects.filter(p=>p.status==='atrisk'||p.status==='blocked').length;
+  const ps=state.projects.filter(p=>showDone||!isDoneS(p.status));
+  const open=state.projects.filter(p=>!isDoneS(p.status)).length;
+  const attention=state.projects.filter(p=>isAttn(p.status)).length;
   const scope={kind:'all'};
   setHeader([],'#',[['','Projects',state.projects.length],['files','Files',state.files.length]]);
   $('#main').innerHTML=`
@@ -566,7 +579,7 @@ function renderHome(){
   $('#addProject').onclick=()=>projectForm();
 }
 function projectTile(p){
-  return `<a class="tile has-sbar ${p.status==='done'?'is-done':''}" href="#/p/${p.id}">
+  return `<a class="tile has-sbar ${isDoneS(p.status)?'is-done':''}" href="#/p/${p.id}">
     ${statusBar(p.status)}
     <h3 class="t-title">${esc(p.title)}</h3>
     <p class="t-desc">${esc(p.description)}</p>
@@ -578,9 +591,9 @@ function projectTile(p){
 /* ===== Project page ===== */
 function renderProject(pid){
   const p=proj(pid);
-  const ts=tasksOf(pid).sort((a,b)=>(a.status==='done')-(b.status==='done')||(a.due||'9').localeCompare(b.due||'9'));
+  const ts=tasksOf(pid).sort((a,b)=>(isDoneS(a.status)-isDoneS(b.status))||(a.due||'9').localeCompare(b.due||'9'));
   const scope={kind:'p',id:pid};
-  const openT=ts.filter(t=>t.status!=='done').length, attT=ts.filter(t=>t.status==='atrisk'||t.status==='blocked').length;
+  const openT=ts.filter(t=>!isDoneS(t.status)).length, attT=ts.filter(t=>isAttn(t.status)).length;
   setHeader([[p.title]],'#/p/'+pid,[['','Dashboard',dashItems(p).length],['tasks','Tasks',ts.length],['files','Files',filesFor(scope).length]]);
   $('#main').innerHTML=`
     <p class="lede page-lede">${ts.length?`${openT} open ${openT===1?'task':'tasks'}${attT?`, ${attT} ${attT===1?'needs':'need'} attention`:''}.`:'No tasks yet.'}</p>
@@ -590,7 +603,7 @@ function renderProject(pid){
       <div class="facts">
         <div class="fact"><label for="pStatus">Status</label>${statusSelect('pStatus',p.status)}</div>
         <div class="fact"><span class="k">Due date</span><span class="v editable" data-f="due" tabindex="0" role="button" title="Click to edit">${p.due?fmt(p.due):'<span class="placeholder">Set a date</span>'}</span></div>
-        <div class="fact"><span class="k">Tasks</span><span class="v">${ts.filter(t=>t.status==='done').length} of ${ts.length} done</span></div>
+        <div class="fact"><span class="k">Tasks</span><span class="v">${ts.filter(t=>isDoneS(t.status)).length} of ${ts.length} done</span></div>
         <div class="fact resp-fact"><span class="k">Responsibilities</span><span class="v resp-projects">${respOf(pid).map(r=>`<a class="pchip" href="#/profile" style="--sc:var(--accent)">${esc(r.title)}</a>`).join('')}<button class="linkbtn" id="projResp" type="button" style="font-size:14px">${respOf(pid).length?'Change':'Link to a responsibility'}</button></span></div>
       </div>
       ${progHTML(projectProgress(pid),true)}
@@ -617,7 +630,7 @@ function renderProject(pid){
 }
 function taskTile(t){
   const n=notesNewest(t)[0];
-  return `<a class="tile has-sbar ${t.status==='done'?'is-done':''}" href="#/p/${t.project}/t/${t.id}" style="min-height:170px">
+  return `<a class="tile has-sbar ${isDoneS(t.status)?'is-done':''}" href="#/p/${t.project}/t/${t.id}" style="min-height:170px">
     ${statusBar(t.status)}
     <div class="tt-head"><h3 class="t-title">${esc(t.title)}</h3>${prioIcon(t.priority)}</div>
     ${n?`<div class="t-note"><div class="t-note-meta">${fmtDT(n.at)}</div><p>${esc(n.text)}</p></div>`:''}
@@ -639,11 +652,11 @@ function renderTask(pid,tid){
       <div class="facts">
         <div class="fact"><label for="tStatus">Status</label>${statusSelect('tStatus',t.status)}</div>
         <div class="fact"><span class="k">Priority</span><span class="v prio editable" data-f="priority" data-p="${t.priority}" style="font-size:15px" tabindex="0" role="button" title="Click to edit">${prioIcon(t.priority)} ${PRIORITY[t.priority]}</span></div>
-        <div class="fact"><span class="k">Due date</span><span class="v editable" data-f="due" style="${isLate(t.due,t.status)?'color:var(--s-blocked)':''}" tabindex="0" role="button" title="Click to edit">${t.due?(isLate(t.due,t.status)?'Overdue, ':'')+fmt(t.due):'<span class="placeholder">Set a date</span>'}</span></div>
+        <div class="fact"><span class="k">Due date</span><span class="v editable" data-f="due" style="${isLate(t.due,t.status)?'color:var(--c-danger)':''}" tabindex="0" role="button" title="Click to edit">${t.due?(isLate(t.due,t.status)?'Overdue, ':'')+fmt(t.due):'<span class="placeholder">Set a date</span>'}</span></div>
       </div>
       ${progHTML(pc,true)}
-      ${hasCl||t.status==='done'
-        ? `<p class="hint">${t.status==='done'?'Done tasks count as 100%.':'Progress follows the checklist.'}</p>`
+      ${hasCl||isDoneS(t.status)
+        ? `<p class="hint">${isDoneS(t.status)?'Finished tasks count as 100%.':'Progress follows the checklist.'}</p>`
         : `<label class="hint" for="tProg" style="display:block;margin-top:12px">Drag to set progress</label><input type="range" id="tProg" min="0" max="100" step="5" value="${t.progress||0}" style="max-width:720px">`}
       <div class="detail-foot"><p class="hint">Click any field to change it.</p><button class="btn danger" id="delTask" type="button">Delete task</button></div>
     </section>
@@ -870,7 +883,7 @@ function enableDragScroll(el){
 
 /* ===== Burndown: open tasks over time ===== */
 function setTaskStatus(t,s){
-  const was=t.status==='done', now=s==='done'; t.status=s;
+  const was=isDoneS(t.status), now=isDoneS(s); t.status=s;
   if(was!==now) (t.events||(t.events=[])).push({at:todayISO(),type:now?'done':'reopened'});
 }
 const dayOf=s=>new Date(s+'T00:00:00');
@@ -949,6 +962,8 @@ window.addEventListener('resize',()=>{clearTimeout(window._bdT); window._bdT=set
 
 /* ===== Project dashboard (12-column grid, powered by GridStack) ===== */
 const ICON={
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   grip:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
   upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg>',
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
@@ -1040,6 +1055,48 @@ function addLinkForm(scope){
 const CHART_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" font-family="Poppins, Helvetica, Arial, sans-serif"><rect width="640" height="360" fill="#ffffff"/><text x="32" y="44" font-size="20" font-weight="700" fill="#1C1C1C">Tools in use across product teams</text><text x="32" y="70" font-size="13" fill="#525252">Survey of 23 product managers, December 2026</text>`
   +[['Jira',23],['Confluence',23],['Miro',21],['Productboard',9]].map(([n,v],i)=>{const y=100+i*58, w=Math.round(v/23*440); return `<text x="32" y="${y+24}" font-size="14" fill="#1C1C1C">${n}</text><rect x="150" y="${y+6}" width="${w}" height="26" fill="${i===3?'#ABABAB':'#E1161C'}"/><text x="${158+w}" y="${y+25}" font-size="14" font-weight="700" fill="#1C1C1C">${v}</text>`}).join('')+`</svg>`;
 
+/* ===== Custom statuses (Settings) ===== */
+const sById=id=>state.settings.statuses.find(s=>s.id===id);
+const isDoneS=id=>!!sById(id)?.done;
+const isAttn=id=>!!sById(id)?.attention;
+function rebuildStatuses(){
+  STATUS={}; state.settings.statuses.forEach(s=>STATUS[s.id]=s.name||'Unnamed');
+  const fb=state.settings.statuses[0].id;
+  [...state.projects,...state.tasks].forEach(x=>{ if(!STATUS[x.status]) x.status=fb });
+  const r=document.documentElement; state.settings.statuses.forEach(s=>r.style.setProperty('--s-'+s.id,s.color));
+}
+function statusRows(){
+  const L=state.settings.statuses;
+  return L.map((s,i)=>`<div class="st-row" data-sid="${s.id}">
+    <input type="color" value="${esc(s.color)}" data-st="color" aria-label="Color for ${esc(s.name)}" title="Change color">
+    <input type="text" class="st-name" value="${esc(s.name)}" data-st="name" aria-label="Status name" maxlength="30">
+    <label class="st-flag" title="Items with this status count as finished (100% progress)"><input type="checkbox" data-st="done" ${s.done?'checked':''}>Done</label>
+    <label class="st-flag" title="Items with this status are counted as needing attention"><input type="checkbox" data-st="attention" ${s.attention?'checked':''}>Needs attention</label>
+    <span class="st-order"><button type="button" class="iconbtn sm" data-st-mv="-1" ${i===0?'disabled':''} aria-label="Move ${esc(s.name)} up" title="Move up">${ICON.up}</button><button type="button" class="iconbtn sm" data-st-mv="1" ${i===L.length-1?'disabled':''} aria-label="Move ${esc(s.name)} down" title="Move down">${ICON.down}</button></span>
+    <button type="button" class="iconx" data-st-del aria-label="Delete status ${esc(s.name)}" title="Delete status">×</button>
+  </div>`).join('');
+}
+function bindStatusEditor(){
+  const box=$('#stList'), L=()=>state.settings.statuses, redraw=()=>{box.innerHTML=statusRows()};
+  const row=el=>L().find(s=>s.id===el.closest('[data-sid]').dataset.sid);
+  box.addEventListener('input',e=>{const f=e.target.dataset.st; if(f==='name'||f==='color'){ row(e.target)[f]=f==='name'?e.target.value:e.target.value; rebuildStatuses(); save() }});
+  box.addEventListener('change',e=>{const f=e.target.dataset.st; if(f!=='done'&&f!=='attention') return; const s=row(e.target);
+    if(f==='done'&&!e.target.checked&&L().filter(x=>x.done).length===1){e.target.checked=true; toast('Keep at least one status that counts as done.'); return}
+    s[f]=e.target.checked; save()});
+  box.addEventListener('click',e=>{
+    const mv=e.target.closest('[data-st-mv]'), del=e.target.closest('[data-st-del]'); if(!mv&&!del) return;
+    const list=L(), s=row(e.target), i=list.indexOf(s);
+    if(mv){const j=i+ +mv.dataset.stMv; [list[i],list[j]]=[list[j],list[i]]; rebuildStatuses(); save(); redraw(); return}
+    if(list.length===1){toast('Keep at least one status.'); return}
+    if(s.done&&list.filter(x=>x.done).length===1){toast('Keep at least one status that counts as done.'); return}
+    const used=[...state.projects,...state.tasks].filter(x=>x.status===s.id), to=list.find(x=>x!==s);
+    if(confirm(used.length?`${used.length} ${used.length===1?'project or task uses':'projects and tasks use'} "${s.name}". They will change to "${to.name}". Delete the status?`:`Delete the status "${s.name}"?`)){
+      used.forEach(x=>x.status=to.id); list.splice(i,1); rebuildStatuses(); save(); redraw(); toast('Status deleted')}
+  });
+  $('#addStatus').onclick=()=>{const s={id:uid('s'),name:'New status',color:'#525252'}; L().splice(Math.max(0,L().findIndex(x=>x.done)),0,s); rebuildStatuses(); save(); redraw();
+    const inp=box.querySelector(`[data-sid="${s.id}"] .st-name`); inp.focus(); inp.select()};
+}
+
 /* ===== Cog menu ===== */
 (function(){
   const btn=$('#settingsBtn'), menu=$('#cogMenu');
@@ -1060,21 +1117,19 @@ const CHART_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" f
 const profileFields=[['jobTitle','Job title','Add your job title'],['department','Department','Add your department'],['manager','Manager','Add your manager']];
 const respOf=pid=>state.profile.responsibilities.filter(r=>r.projects.includes(pid));
 function respCard(r){
-  const ps=r.projects.map(proj).filter(Boolean), active=ps.filter(p=>p.status!=='done');
+  const ps=r.projects.map(proj).filter(Boolean), active=ps.filter(p=>!isDoneS(p.status));
   const avg=ps.length?Math.round(ps.reduce((s,p)=>s+projectProgress(p.id),0)/ps.length):0;
   return `<article class="resp" data-resp="${r.id}">
     <div class="resp-top"><h3 class="editable" data-f="title" tabindex="0" role="button" title="Click to edit">${r.title?esc(r.title):'<span class="placeholder">Name this responsibility</span>'}</h3>
       <button class="iconx" type="button" data-del-resp="${r.id}" aria-label="Delete responsibility ${esc(r.title)}" title="Delete responsibility">×</button></div>
     <p class="resp-desc editable" data-f="description" tabindex="0" role="button" title="Click to edit">${r.description?esc(r.description):'<span class="placeholder">Describe what this part of your role covers</span>'}</p>
-    <div class="resp-projects">${ps.length?ps.map(p=>`<a class="pchip ${p.status==='done'?'is-done':''}" href="#/p/${p.id}" style="--sc:var(--s-${p.status})" title="${esc(p.title)}: ${STATUS[p.status]}">${esc(p.title)}</a>`).join(''):'<span class="muted">No projects linked yet.</span>'}</div>
-    <div class="resp-foot">${ps.length?`<div class="resp-prog">${progHTML(avg)}<span class="muted">${active.length} active of ${ps.length} ${ps.length===1?'project':'projects'}</span></div>`:'<span></span>'}
-      <button class="btn ghost sm" type="button" data-link-resp="${r.id}">Link projects</button></div>
+    <div class="resp-projects">${ps.length?ps.map(p=>`<a class="pchip ${isDoneS(p.status)?'is-done':''}" href="#/p/${p.id}" style="--sc:var(--s-${p.status})" title="${esc(p.title)}: ${STATUS[p.status]}">${esc(p.title)}</a>`).join(''):'<span class="muted">No projects linked yet. Link them from a project\'s page.</span>'}</div>
   </article>`;
 }
 function renderProfile(){
   const pr=state.profile; setHeader([['Profile']],'#/profile',[]);
   const linked=new Set(pr.responsibilities.flatMap(r=>r.projects));
-  const unlinked=state.projects.filter(p=>!linked.has(p.id)&&p.status!=='done');
+  const unlinked=state.projects.filter(p=>!linked.has(p.id)&&!isDoneS(p.status));
   $('#main').innerHTML=`
     <p class="lede page-lede">Who you are, and which parts of your role your projects deliver on.</p>
     <section class="detail profile-head">
@@ -1082,7 +1137,7 @@ function renderProfile(){
       <div class="facts">${profileFields.map(([f,label,ph])=>`<div class="fact"><span class="k">${label}</span><span class="v editable" data-f="${f}" tabindex="0" role="button" title="Click to edit">${pr[f]?esc(pr[f]):`<span class="placeholder">${ph}</span>`}</span></div>`).join('')}</div>
       <div class="detail-foot"><p class="hint">Click any field to change it.</p></div>
     </section>
-    <div class="section-head"><div><h2>Responsibilities</h2><p class="hint" style="margin:4px 0 0">The parts of your role. Link each one to the projects that deliver on it.</p></div>
+    <div class="section-head"><div><h2>Responsibilities</h2><p class="hint" style="margin:4px 0 0">The parts of your role. To link a project to a responsibility, open the project and use its Responsibilities field.</p></div>
       <button class="btn" id="addResp" type="button">Add responsibility</button></div>
     ${pr.responsibilities.length?`<div class="resp-list">${pr.responsibilities.map(respCard).join('')}</div>`
       :'<div class="dash-empty"><p style="margin:0 0 6px;font-weight:500">No responsibilities yet</p><p class="muted" style="margin:0">Add the main areas your role is accountable for, for example "Product process" or "PM onboarding".</p></div>'}
@@ -1095,7 +1150,6 @@ function renderProfile(){
     const h=document.querySelector(`[data-resp="${r.id}"] [data-f="title"]`); h?.scrollIntoView({block:'center'}); h?.click()};
   document.querySelectorAll('[data-del-resp]').forEach(b=>b.onclick=()=>{const r=pr.responsibilities.find(x=>x.id===b.dataset.delResp);
     if(confirm(`Delete the responsibility "${r.title}"? The linked projects stay.`)){pr.responsibilities=pr.responsibilities.filter(x=>x!==r); save(); renderProfile(); toast('Responsibility deleted')}});
-  document.querySelectorAll('[data-link-resp]').forEach(b=>b.onclick=()=>respProjectsPicker(pr.responsibilities.find(x=>x.id===b.dataset.linkResp)));
 }
 function respProjectsPicker(r){
   showDialog(`<div class="dlg-head"><h2>Link projects</h2><button class="x" data-close aria-label="Close">×</button></div>
@@ -1197,7 +1251,7 @@ function taskForm(pid,t){
     fields:[{name:'title',label:'Title',value:v.title,required:true},{name:'description',label:'Description',type:'textarea',value:v.description},
       [{name:'status',label:'Status',type:'select',options:STATUS,value:v.status},{name:'priority',label:'Priority',type:'select',options:PRIORITY,value:v.priority}],
       {name:'due',label:'Due date',type:'date',value:v.due}],
-    onSubmit:d=>{ if(isNew){const ev=[{at:todayISO(),type:'created'}]; if(d.status==='done') ev.push({at:todayISO(),type:'done'}); state.tasks.push({id:uid('t'),project:pid,progress:0,checklist:[],notes:[],...d,events:ev}); toast('Task created')} else {if(d.status!==t.status) setTaskStatus(t,d.status); Object.assign(t,d); toast('Changes saved')} },
+    onSubmit:d=>{ if(isNew){const ev=[{at:todayISO(),type:'created'}]; if(isDoneS(d.status)) ev.push({at:todayISO(),type:'done'}); state.tasks.push({id:uid('t'),project:pid,progress:0,checklist:[],notes:[],...d,events:ev}); toast('Task created')} else {if(d.status!==t.status) setTaskStatus(t,d.status); Object.assign(t,d); toast('Changes saved')} },
     onDelete:isNew?null:()=>{state.tasks=state.tasks.filter(x=>x!==t); location.hash='#/p/'+pid; toast('Task deleted')},
     deleteLabel:'Delete task'});
 }
@@ -1220,11 +1274,17 @@ function openSettings(){
           <span class="ramp" aria-hidden="true">${[0,1,2,3,5,6].map(i=>`<i style="background:${sc.c[i]}"></i>`).join('')}</span></button>`).join('')}
       </div></div>
       <hr class="settings-sep">
+      <div class="field"><span class="k">Statuses</span>
+        <p class="hint" style="margin:0 0 8px">Used for both projects and tasks, in this order. "Done" statuses count as finished; "Needs attention" statuses show up in the summary line.</p>
+        <div class="st-list" id="stList">${statusRows()}</div>
+        <div><button class="btn ghost sm" id="addStatus" type="button">Add status</button></div></div>
+      <hr class="settings-sep">
       <div class="field"><span class="k">Your data</span><p class="hint" style="margin:0 0 8px">In this prototype your projects, tasks and files are saved in this browser only. Export them to keep a copy or move them to another computer. The export includes your files.</p>
         <div class="datarow"><button class="btn ghost" id="expBtn" type="button">Export data</button><button class="btn ghost" id="impBtn" type="button">Import data</button><button class="btn ghost" id="resetBtn" type="button">Restore sample data</button><input type="file" id="impFile" accept="application/json" hidden></div></div>
       <div class="dlg-actions"><button class="btn" data-close type="button">Done</button></div>
     </div>`);
   $('#setTitle').oninput=e=>{s.title=e.target.value; applyTheme(); save()};
+  bindStatusEditor(); dlg.classList.add('wide'); dlg.addEventListener('close',()=>{dlg.classList.remove('wide'); route()},{once:true});
   dlg.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{s.mode=b.dataset.mode; save(); applyTheme(); dlg.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   dlg.querySelectorAll('[data-scheme]').forEach(b=>b.onclick=()=>{s.scheme=b.dataset.scheme; save(); applyTheme(); dlg.querySelectorAll('[data-scheme]').forEach(x=>x.setAttribute('aria-checked',x===b))});
   $('#expBtn').onclick=async()=>{toast('Preparing export…'); const files=[]; for(const f of state.files){let b=null; if(f.kind!=='link'){try{b=await FileStore.get(f.id)}catch(e){}} files.push(b?{...f,data:await blobToDataURL(b)}:f)}
