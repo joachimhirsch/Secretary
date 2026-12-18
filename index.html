@@ -106,6 +106,31 @@ h2{font-size:18px;font-weight:500;margin:0}
 .tile .t-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
 .tile .late{color:var(--s-blocked);font-weight:500}
 .tile.is-done{opacity:.62}
+.menu-wrap{position:relative;display:flex;align-items:center}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:190px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px 0;z-index:30}
+.menu[hidden]{display:none}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 16px;background:none;border:0;text-align:left;cursor:pointer;font-weight:500;color:var(--ink)}
+.menu button:hover,.menu button:focus-visible{background:var(--accent-wash);outline:none}
+.menu svg{width:18px;height:18px;color:var(--muted);flex:none}
+.resp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.resp{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.resp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.resp-top h3{font-size:18px;font-weight:500;margin:0;flex:1}
+.resp-desc{margin:0;font-weight:300;font-size:14px;color:var(--muted);white-space:pre-wrap}
+.resp-projects{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{font-size:13px;padding:3px 10px 3px 12px;border:1px solid var(--line);text-decoration:none;color:var(--ink);position:relative;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchip::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:4px;background:var(--sc)}
+.pchip:hover{border-color:var(--accent)}
+.pchip.is-done{opacity:.6}
+.resp-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-top:6px}
+.resp-prog{flex:1;display:flex;flex-direction:column;gap:4px;max-width:260px}
+.callout-note{margin-top:20px;border-left:4px solid var(--s-atrisk);background:var(--surface);padding:14px 18px;font-size:14px}
+.callout-note strong{font-weight:500}
+.sq-dot{width:8px;height:14px;flex:none}
+.resp-fact .pchip{font-size:13px}
+.resp .editable{margin:-2px -8px}
+.htabs:empty{display:none}
+
 .task-strip{display:flex;gap:16px;align-items:stretch}
 .task-strip .strip-add{flex:0 0 170px;min-height:180px}
 .strip-scroll{display:flex;gap:16px;overflow-x:auto;flex:1;min-width:0;padding-bottom:10px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:28px}
@@ -363,7 +388,7 @@ dialog::backdrop{background:rgba(28,28,28,.55)}
   .ctx{flex:1 1 0;font-size:15px}
   .ctx-item{max-width:none}
   a.ctx-item,.ctx-sep{display:none}
-  .top-inner > #settingsBtn{margin-left:auto}
+  .top-inner > .menu-wrap{margin-left:auto}
   .htabs{order:10;width:100%;height:46px;align-self:auto;margin:0 -14px}
   .brandmark{gap:12px}
   .top .chaos-logo{width:42px;height:42px}
@@ -386,9 +411,13 @@ dialog::backdrop{background:rgba(28,28,28,.55)}
     <nav class="ctx" id="headerCtx" aria-label="Where you are"></nav>
     <span class="spacer"></span>
     <nav class="htabs" id="headerTabs" aria-label="Views"></nav>
-    <button class="iconbtn" id="settingsBtn" type="button" aria-label="Settings" title="Settings">
+    <div class="menu-wrap"><button class="iconbtn" id="settingsBtn" type="button" aria-label="Profile and settings" title="Profile and settings" aria-haspopup="menu" aria-expanded="false" aria-controls="cogMenu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
+    <div class="menu" id="cogMenu" role="menu" aria-label="Profile and settings" hidden>
+      <button type="button" role="menuitem" data-menu="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profile</button>
+      <button type="button" role="menuitem" data-menu="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</button>
+    </div></div>
   </div>
 </header>
 <main id="main"></main>
@@ -443,7 +472,12 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const SAMPLE_EVENTS={t1:[['2026-12-02','created'],['2026-12-11','done']],t2:[['2026-12-03','created']],t3:[['2026-12-08','created']],
   t4:[['2026-12-05','created'],['2026-12-15','done']],t5:[['2026-12-09','created']],t6:[['2026-12-14','created']],
   t7:[['2026-12-10','created']],t8:[['2026-12-12','created']],t9:[['2026-11-20','created'],['2026-12-11','done']]};
+const SAMPLE_PROFILE={name:'',jobTitle:'Product Management Ops',department:'',manager:'',responsibilities:[
+  {id:'r1',title:'Product process',description:'Define, document and improve how product work moves from idea to release across all teams.',projects:['p1','p5']},
+  {id:'r2',title:'Tools for product managers',description:'Own the PM tool stack: choose, configure and retire tools, and keep costs under control.',projects:['p2']},
+  {id:'r3',title:'Education and onboarding',description:'Help new PMs become productive quickly and keep growing the craft of all PMs.',projects:['p3','p4']}]};
 function migrate(d){
+  if(!d.profile){ d.profile=JSON.parse(JSON.stringify(SAMPLE_PROFILE)); const ids=new Set((d.projects||[]).map(p=>p.id)); d.profile.responsibilities.forEach(r=>r.projects=r.projects.filter(i=>ids.has(i))) }
   const now=new Date(), today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   (d.tasks||[]).forEach(x=>{
     if(!Array.isArray(x.notes)) x.notes=(typeof x.notes==='string'&&x.notes.trim())?[{id:'n'+Math.random().toString(36).slice(2,9),text:x.notes.trim(),at:now.toISOString()}]:[];
@@ -494,6 +528,7 @@ function route(){
   const parts=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
   dashUrls.forEach(u=>URL.revokeObjectURL(u)); dashUrls=[]; bdRedraw=null; if(gsGrid){try{gsGrid.destroy(false)}catch(e){} gsGrid=null}
   curTab=''; if(['files','tasks'].includes(parts[parts.length-1])){curTab=parts.pop()}
+  if(parts[0]==='profile') return renderProfile();
   if(parts[0]==='p'&&proj(parts[1])){ if(parts[2]==='t'&&task(parts[3])) return renderTask(parts[1],parts[3]); return renderProject(parts[1]) }
   renderHome();
 }
@@ -556,6 +591,7 @@ function renderProject(pid){
         <div class="fact"><label for="pStatus">Status</label>${statusSelect('pStatus',p.status)}</div>
         <div class="fact"><span class="k">Due date</span><span class="v editable" data-f="due" tabindex="0" role="button" title="Click to edit">${p.due?fmt(p.due):'<span class="placeholder">Set a date</span>'}</span></div>
         <div class="fact"><span class="k">Tasks</span><span class="v">${ts.filter(t=>t.status==='done').length} of ${ts.length} done</span></div>
+        <div class="fact resp-fact"><span class="k">Responsibilities</span><span class="v resp-projects">${respOf(pid).map(r=>`<a class="pchip" href="#/profile" style="--sc:var(--accent)">${esc(r.title)}</a>`).join('')}<button class="linkbtn" id="projResp" type="button" style="font-size:14px">${respOf(pid).length?'Change':'Link to a responsibility'}</button></span></div>
       </div>
       ${progHTML(projectProgress(pid),true)}
       <div class="detail-foot"><p class="hint">Progress is the average progress of the tasks below. Click any field to change it.</p><button class="btn danger" id="delProject" type="button">Delete project</button></div>
@@ -571,7 +607,8 @@ function renderProject(pid){
     ${burndownPanel(p)}`}</div>`;
   $('#pStatus').onchange=e=>{p.status=e.target.value; save(); renderProject(pid); toast('Status changed to '+STATUS[p.status])};
   bindEditable(p,{title:{type:'text',label:'Project title',cls:'h1',required:true},description:{type:'textarea',label:'Description'},due:{type:'date',label:'Due date'}},()=>renderProject(pid));
-  $('#delProject').onclick=()=>{if(confirm('Delete this project and all its tasks? Its files stay in your file list. This cannot be undone.')){const gone=new Set([pid,...tasksOf(pid).map(t=>t.id)]); state.projects=state.projects.filter(x=>x!==p); state.tasks=state.tasks.filter(x=>x.project!==pid); state.files.forEach(f=>f.links=f.links.filter(l=>!gone.has(l.id))); save(); location.hash='#/'; toast('Project deleted')}};
+  $('#projResp').onclick=()=>projectRespPicker(p);
+  $('#delProject').onclick=()=>{if(confirm('Delete this project and all its tasks? Its files stay in your file list. This cannot be undone.')){const gone=new Set([pid,...tasksOf(pid).map(t=>t.id)]); state.projects=state.projects.filter(x=>x!==p); state.tasks=state.tasks.filter(x=>x.project!==pid); state.files.forEach(f=>f.links=f.links.filter(l=>!gone.has(l.id))); state.profile.responsibilities.forEach(r=>r.projects=r.projects.filter(i=>i!==pid)); save(); location.hash='#/'; toast('Project deleted')}};
   if(curTab==='files') return bindFiles(scope);
   if(curTab==='') return bindDashboard(p);
   $('#addTask').onclick=()=>taskForm(pid);
@@ -1003,9 +1040,84 @@ function addLinkForm(scope){
 const CHART_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" font-family="Poppins, Helvetica, Arial, sans-serif"><rect width="640" height="360" fill="#ffffff"/><text x="32" y="44" font-size="20" font-weight="700" fill="#1C1C1C">Tools in use across product teams</text><text x="32" y="70" font-size="13" fill="#525252">Survey of 23 product managers, December 2026</text>`
   +[['Jira',23],['Confluence',23],['Miro',21],['Productboard',9]].map(([n,v],i)=>{const y=100+i*58, w=Math.round(v/23*440); return `<text x="32" y="${y+24}" font-size="14" fill="#1C1C1C">${n}</text><rect x="150" y="${y+6}" width="${w}" height="26" fill="${i===3?'#ABABAB':'#E1161C'}"/><text x="${158+w}" y="${y+25}" font-size="14" font-weight="700" fill="#1C1C1C">${v}</text>`}).join('')+`</svg>`;
 
+/* ===== Cog menu ===== */
+(function(){
+  const btn=$('#settingsBtn'), menu=$('#cogMenu');
+  const items=()=>[...menu.querySelectorAll('[role=menuitem]')];
+  const open=()=>{menu.hidden=false; btn.setAttribute('aria-expanded','true'); items()[0].focus()};
+  const close=(focusBtn)=>{menu.hidden=true; btn.setAttribute('aria-expanded','false'); if(focusBtn) btn.focus()};
+  btn.onclick=e=>{e.stopPropagation(); menu.hidden?open():close()};
+  menu.addEventListener('click',e=>{const it=e.target.closest('[data-menu]'); if(!it) return; close(); if(it.dataset.menu==='settings') openSettings(); else location.hash='#/profile'});
+  menu.addEventListener('keydown',e=>{const list=items(), i=list.indexOf(document.activeElement);
+    if(e.key==='Escape'){e.preventDefault(); close(true)}
+    else if(e.key==='ArrowDown'){e.preventDefault(); list[(i+1)%list.length].focus()}
+    else if(e.key==='ArrowUp'){e.preventDefault(); list[(i-1+list.length)%list.length].focus()}
+    else if(e.key==='Tab') close()});
+  document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)) close()});
+})();
+
+/* ===== Profile ===== */
+const profileFields=[['jobTitle','Job title','Add your job title'],['department','Department','Add your department'],['manager','Manager','Add your manager']];
+const respOf=pid=>state.profile.responsibilities.filter(r=>r.projects.includes(pid));
+function respCard(r){
+  const ps=r.projects.map(proj).filter(Boolean), active=ps.filter(p=>p.status!=='done');
+  const avg=ps.length?Math.round(ps.reduce((s,p)=>s+projectProgress(p.id),0)/ps.length):0;
+  return `<article class="resp" data-resp="${r.id}">
+    <div class="resp-top"><h3 class="editable" data-f="title" tabindex="0" role="button" title="Click to edit">${r.title?esc(r.title):'<span class="placeholder">Name this responsibility</span>'}</h3>
+      <button class="iconx" type="button" data-del-resp="${r.id}" aria-label="Delete responsibility ${esc(r.title)}" title="Delete responsibility">×</button></div>
+    <p class="resp-desc editable" data-f="description" tabindex="0" role="button" title="Click to edit">${r.description?esc(r.description):'<span class="placeholder">Describe what this part of your role covers</span>'}</p>
+    <div class="resp-projects">${ps.length?ps.map(p=>`<a class="pchip ${p.status==='done'?'is-done':''}" href="#/p/${p.id}" style="--sc:var(--s-${p.status})" title="${esc(p.title)}: ${STATUS[p.status]}">${esc(p.title)}</a>`).join(''):'<span class="muted">No projects linked yet.</span>'}</div>
+    <div class="resp-foot">${ps.length?`<div class="resp-prog">${progHTML(avg)}<span class="muted">${active.length} active of ${ps.length} ${ps.length===1?'project':'projects'}</span></div>`:'<span></span>'}
+      <button class="btn ghost sm" type="button" data-link-resp="${r.id}">Link projects</button></div>
+  </article>`;
+}
+function renderProfile(){
+  const pr=state.profile; setHeader([['Profile']],'#/profile',[]);
+  const linked=new Set(pr.responsibilities.flatMap(r=>r.projects));
+  const unlinked=state.projects.filter(p=>!linked.has(p.id)&&p.status!=='done');
+  $('#main').innerHTML=`
+    <p class="lede page-lede">Who you are, and which parts of your role your projects deliver on.</p>
+    <section class="detail profile-head">
+      <h1 class="editable" data-f="name" tabindex="0" role="button" title="Click to edit">${pr.name?esc(pr.name):'<span class="placeholder">Add your name</span>'}</h1>
+      <div class="facts">${profileFields.map(([f,label,ph])=>`<div class="fact"><span class="k">${label}</span><span class="v editable" data-f="${f}" tabindex="0" role="button" title="Click to edit">${pr[f]?esc(pr[f]):`<span class="placeholder">${ph}</span>`}</span></div>`).join('')}</div>
+      <div class="detail-foot"><p class="hint">Click any field to change it.</p></div>
+    </section>
+    <div class="section-head"><div><h2>Responsibilities</h2><p class="hint" style="margin:4px 0 0">The parts of your role. Link each one to the projects that deliver on it.</p></div>
+      <button class="btn" id="addResp" type="button">Add responsibility</button></div>
+    ${pr.responsibilities.length?`<div class="resp-list">${pr.responsibilities.map(respCard).join('')}</div>`
+      :'<div class="dash-empty"><p style="margin:0 0 6px;font-weight:500">No responsibilities yet</p><p class="muted" style="margin:0">Add the main areas your role is accountable for, for example "Product process" or "PM onboarding".</p></div>'}
+    ${unlinked.length&&pr.responsibilities.length?`<div class="callout-note"><strong>${unlinked.length} active ${unlinked.length===1?'project is':'projects are'} not linked to a responsibility:</strong>
+      <div class="resp-projects" style="margin-top:8px">${unlinked.map(p=>`<a class="pchip" href="#/p/${p.id}" style="--sc:var(--s-${p.status})">${esc(p.title)}</a>`).join('')}</div></div>`:''}`;
+  bindEditable(pr,{name:{type:'text',label:'Name',cls:'h1'},jobTitle:{type:'text',label:'Job title'},department:{type:'text',label:'Department'},manager:{type:'text',label:'Manager'}},renderProfile,$('.profile-head'));
+  document.querySelectorAll('.resp').forEach(card=>{const r=pr.responsibilities.find(x=>x.id===card.dataset.resp);
+    bindEditable(r,{title:{type:'text',label:'Responsibility',required:true},description:{type:'textarea',label:'Description'}},renderProfile,card)});
+  $('#addResp').onclick=()=>{const r={id:uid('r'),title:'New responsibility',description:'',projects:[]}; pr.responsibilities.push(r); save(); renderProfile();
+    const h=document.querySelector(`[data-resp="${r.id}"] [data-f="title"]`); h?.scrollIntoView({block:'center'}); h?.click()};
+  document.querySelectorAll('[data-del-resp]').forEach(b=>b.onclick=()=>{const r=pr.responsibilities.find(x=>x.id===b.dataset.delResp);
+    if(confirm(`Delete the responsibility "${r.title}"? The linked projects stay.`)){pr.responsibilities=pr.responsibilities.filter(x=>x!==r); save(); renderProfile(); toast('Responsibility deleted')}});
+  document.querySelectorAll('[data-link-resp]').forEach(b=>b.onclick=()=>respProjectsPicker(pr.responsibilities.find(x=>x.id===b.dataset.linkResp)));
+}
+function respProjectsPicker(r){
+  showDialog(`<div class="dlg-head"><h2>Link projects</h2><button class="x" data-close aria-label="Close">×</button></div>
+    <form class="dlg-body" id="rpForm"><p class="hint" style="margin:0 0 12px">Choose the projects that deliver on <strong>${esc(r.title)}</strong>. A project can belong to several responsibilities.</p>
+      ${state.projects.length?`<div class="linktree">${state.projects.map(p=>`<label class="lt-row" style="padding:7px 0"><input type="checkbox" value="${p.id}" ${r.projects.includes(p.id)?'checked':''}><span class="sq-dot" style="background:var(--s-${p.status})" title="${STATUS[p.status]}"></span><span>${esc(p.title)}</span></label>`).join('')}</div>`:'<p class="empty">No projects yet.</p>'}
+      <div class="dlg-actions" style="margin-top:16px"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn" type="submit">Save links</button></div></form>`);
+  $('#rpForm').onsubmit=e=>{e.preventDefault(); r.projects=[...dlg.querySelectorAll('.linktree input:checked')].map(c=>c.value); save(); dlg.close(); route(); toast('Links saved')};
+}
+function projectRespPicker(p){
+  const rs=state.profile.responsibilities;
+  showDialog(`<div class="dlg-head"><h2>Responsibilities</h2><button class="x" data-close aria-label="Close">×</button></div>
+    <form class="dlg-body" id="prForm">${rs.length?`<p class="hint" style="margin:0 0 12px">Which parts of your role does <strong>${esc(p.title)}</strong> deliver on?</p>
+      <div class="linktree">${rs.map(r=>`<label class="lt-row" style="padding:7px 0"><input type="checkbox" value="${r.id}" ${r.projects.includes(p.id)?'checked':''}><span>${esc(r.title)}</span></label>`).join('')}</div>`
+      :`<p class="empty">You haven't added any responsibilities yet. Add them on your profile first.</p>`}
+      <div class="dlg-actions" style="margin-top:16px"><button type="button" class="btn ghost" data-close>Cancel</button>${rs.length?'<button class="btn" type="submit">Save</button>':'<a class="btn" href="#/profile" data-close style="text-decoration:none">Go to profile</a>'}</div></form>`);
+  $('#prForm').onsubmit=e=>{e.preventDefault(); const on=new Set([...dlg.querySelectorAll('.linktree input:checked')].map(c=>c.value));
+    rs.forEach(r=>{const has=r.projects.includes(p.id); if(on.has(r.id)&&!has) r.projects.push(p.id); if(!on.has(r.id)&&has) r.projects=r.projects.filter(i=>i!==p.id)}); save(); dlg.close(); route(); toast('Responsibilities saved')};
+}
+
 /* ===== Inline editing ===== */
-function bindEditable(obj,spec,rerender){
-  document.querySelectorAll('.editable[data-f]').forEach(el=>{
+function bindEditable(obj,spec,rerender,root=document){
+  root.querySelectorAll('.editable[data-f]').forEach(el=>{
     const f=el.dataset.f, s=spec[f]; if(!s) return;
     const start=()=>{
       if(s.type==='date') return startDate(el,obj,f,s,rerender);
@@ -1123,10 +1235,9 @@ function openSettings(){
     if(!confirm('Replace everything in this browser with the imported data?')) return;
     try{await FileStore.clear()}catch(err){}
     const files=[]; for(const x of (d.files||[])){const {data,...meta}=x; if(data){try{await FileStore.put(meta.id,await (await fetch(data)).blob())}catch(err){}} files.push({links:[],...meta})}
-    state=migrate({settings:{...SAMPLE.settings,...d.settings},projects:d.projects,tasks:d.tasks,files,seeded:[...SEED_SETS]}); save(); applyTheme(); dlg.close(); route(); toast('Data imported')};
-  $('#resetBtn').onclick=async()=>{if(confirm('Replace all your projects, tasks and files with the sample data? This cannot be undone.')){const keep=state.settings; try{await FileStore.clear()}catch(e){} state=migrate(clone(SAMPLE)); state.settings=keep; state.files=[]; state.seeded=[...SEED_SETS]; await seedSampleFiles(); save(); dlg.close(); route(); toast('Sample data restored')}};
+    state=migrate({settings:{...SAMPLE.settings,...d.settings},projects:d.projects,tasks:d.tasks,files,profile:d.profile,seeded:[...SEED_SETS]}); save(); applyTheme(); dlg.close(); route(); toast('Data imported')};
+  $('#resetBtn').onclick=async()=>{if(confirm('Replace all your projects, tasks and files with the sample data? This cannot be undone.')){const keep=state.settings, keepProfile=state.profile; try{await FileStore.clear()}catch(e){} state=migrate(clone(SAMPLE)); state.settings=keep; if(keepProfile){const ids=new Set(state.projects.map(p=>p.id)); keepProfile.responsibilities.forEach(r=>r.projects=r.projects.filter(i=>ids.has(i))); state.profile=keepProfile} state.files=[]; state.seeded=[...SEED_SETS]; await seedSampleFiles(); save(); dlg.close(); route(); toast('Sample data restored')}};
 }
-$('#settingsBtn').onclick=openSettings;
 
 (async()=>{ applyTheme(); route(); const need=SEED_SETS.filter(s=>!state.seeded.includes(s)); if(need.length){ state.seeded=[...SEED_SETS]; await seedSampleFiles(need); save(); route() } })();
 </script>
