@@ -36,7 +36,22 @@ img{display:block}
 
 /* Header */
 .top{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:4px solid var(--accent)}
-.top-inner{max-width:1200px;margin:0 auto;padding:12px 32px;display:flex;align-items:center;gap:18px;min-height:68px}
+.top-inner{max-width:1200px;margin:0 auto;padding:0 32px;display:flex;align-items:center;gap:18px;min-height:72px}
+.ctx{display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto;font-size:16px}
+.ctx .divider{width:1px;height:32px;background:var(--line);flex:none;margin-right:8px}
+.ctx-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:40px;max-width:320px}
+a.ctx-item{color:var(--muted);text-decoration:none}
+a.ctx-item:hover{color:var(--ink);text-decoration:underline}
+.ctx-item.cur{font-weight:500}
+.ctx-sep{color:var(--line);flex:none}
+.htabs{align-self:stretch;display:flex;gap:2px;flex:none}
+.htabs a{display:flex;align-items:center;gap:8px;padding:0 14px;text-decoration:none;color:var(--muted);font-weight:500;border-top:4px solid transparent;border-bottom:4px solid transparent;white-space:nowrap}
+.htabs a:hover{color:var(--ink)}
+.htabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink)}
+.htabs .count{font-size:12px;min-width:22px;text-align:center;background:var(--track);padding:0 6px;color:var(--muted)}
+.htabs a[aria-current="page"] .count{background:var(--accent);color:#fff}
+p.page-lede{margin:0 0 20px}
+.tab-content{margin-top:28px}
 .brandmark{display:flex;align-items:center;gap:18px;text-decoration:none;color:inherit;min-width:0}
 .chaos-logo{display:block;width:52px;height:52px;background:var(--accent);flex:none}
 .chaos-logo img{width:100%;height:100%}
@@ -256,7 +271,13 @@ dialog::backdrop{background:rgba(28,28,28,.55)}
   .frow .factions{grid-column:1/-1;order:4;justify-content:flex-start;flex-wrap:wrap}
   .flist.has-dash .frow{grid-template-columns:1fr auto}
   .dash{grid-template-columns:1fr}
-  .top-inner{padding:10px 16px;gap:12px}
+  .top-inner{padding:10px 16px 0;gap:12px;flex-wrap:wrap;min-height:0}
+  .top .spacer{display:none}
+  .ctx{flex:1 1 0;font-size:15px}
+  .ctx-item{max-width:none}
+  a.ctx-item,.ctx-sep{display:none}
+  .top-inner > #settingsBtn{margin-left:auto}
+  .htabs{order:10;width:100%;height:46px;align-self:auto;margin:0 -14px}
   .brandmark{gap:12px}
   .top .chaos-logo{width:42px;height:42px}
   .site-title{font-size:17px}
@@ -275,7 +296,9 @@ dialog::backdrop{background:rgba(28,28,28,.55)}
     <a class="brandmark" href="#/" aria-label="Go to all projects">
       <span id="brandLogo"></span><span class="divider" aria-hidden="true"></span><span class="site-title" id="siteTitle"></span>
     </a>
+    <nav class="ctx" id="headerCtx" aria-label="Where you are"></nav>
     <span class="spacer"></span>
+    <nav class="htabs" id="headerTabs" aria-label="Views"></nav>
     <button class="iconbtn" id="settingsBtn" type="button" aria-label="Settings" title="Settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
@@ -375,8 +398,12 @@ function route(){
 const baseOf=h=>h.replace(/\/(files|tasks)$/,'');
 let lastBase=baseOf(location.hash);
 window.addEventListener('hashchange',()=>{const base=baseOf(location.hash); route(); if(base!==lastBase) window.scrollTo(0,0); lastBase=base});
-function tabsHTML(base,tabs){
-  return `<nav class="tabs-bar" aria-label="Views">${tabs.map(([key,label,count])=>`<a href="${base}${key?'/'+key:''}" ${key===curTab?'aria-current="page"':''}>${label}${count!=null?`<span class="count">${count}</span>`:''}</a>`).join('')}</nav>`;
+function setHeader(crumbs,base,tabs){
+  const sep='<span class="ctx-sep" aria-hidden="true">/</span>';
+  $('#headerCtx').innerHTML = crumbs.length ? '<span class="divider" aria-hidden="true"></span>'+crumbs.map(([label,href],i)=>
+    i===crumbs.length-1?`<span class="ctx-item cur" aria-current="page" title="${esc(label)}">${esc(label)}</span>`:`<a class="ctx-item" href="${href}" title="${esc(label)}">${esc(label)}</a>`).join(sep) : '';
+  $('#headerTabs').innerHTML = tabs.map(([key,label,count])=>`<a href="${base}${key?'/'+key:''}" ${key===curTab?'aria-current="page"':''}>${label}${count!=null?`<span class="count">${count}</span>`:''}</a>`).join('');
+  const site=state.settings.title||'Untitled'; document.title = crumbs.length ? `${crumbs[crumbs.length-1][0]} | ${site}` : site;
 }
 
 /* ===== Home: project tiles ===== */
@@ -386,17 +413,17 @@ function renderHome(){
   const open=state.projects.filter(p=>p.status!=='done').length;
   const attention=state.projects.filter(p=>p.status==='atrisk'||p.status==='blocked').length;
   const scope={kind:'all'};
+  setHeader([],'#',[['','Projects',state.projects.length],['files','Files',state.files.length]]);
   $('#main').innerHTML=`
-    <h1>Overview</h1>
-    <p class="lede">${open} open ${open===1?'project':'projects'}${attention?`, ${attention} ${attention===1?'needs':'need'} attention`:''}.</p>
-    ${tabsHTML('#',[['','Projects',state.projects.length],['files','Files',state.files.length]])}
+    <p class="lede page-lede">${open} open ${open===1?'project':'projects'}${attention?`, ${attention} ${attention===1?'needs':'need'} attention`:''}.</p>
+    <div class="tab-content">
     ${curTab==='files'? filesView(scope) : `
     <div class="section-head" style="margin-top:0"><span></span>
       <label class="meta" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="showDone" ${showDone?'checked':''} style="accent-color:var(--accent)"> Show finished projects</label></div>
     <div class="tiles">
       ${ps.map(projectTile).join('')}
       <button class="tile add" id="addProject" type="button"><span class="plus">${PLUS}</span>New project</button>
-    </div>`}`;
+    </div>`}</div>`;
   if(curTab==='files') return bindFiles(scope);
   $('#showDone').onchange=e=>{showDone=e.target.checked; renderHome()};
   $('#addProject').onclick=()=>projectForm();
@@ -417,8 +444,10 @@ function renderProject(pid){
   const p=proj(pid);
   const ts=tasksOf(pid).sort((a,b)=>(a.status==='done')-(b.status==='done')||(a.due||'9').localeCompare(b.due||'9'));
   const scope={kind:'p',id:pid};
+  const openT=ts.filter(t=>t.status!=='done').length, attT=ts.filter(t=>t.status==='atrisk'||t.status==='blocked').length;
+  setHeader([[p.title]],'#/p/'+pid,[['','Dashboard',dashItems(p).length],['tasks','Tasks',ts.length],['files','Files',filesFor(scope).length]]);
   $('#main').innerHTML=`
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Projects</a><span>/</span><span>${esc(p.title)}</span></nav>
+    <p class="lede page-lede">${ts.length?`${openT} open ${openT===1?'task':'tasks'}${attT?`, ${attT} ${attT===1?'needs':'need'} attention`:''}.`:'No tasks yet.'}</p>
     <section class="detail">
       <h1 class="editable" data-f="title" tabindex="0" role="button" title="Click to edit">${esc(p.title)}</h1>
       <p class="desc editable" data-f="description" tabindex="0" role="button" title="Click to edit">${p.description?esc(p.description):'<span class="placeholder">Add a description</span>'}</p>
@@ -430,12 +459,12 @@ function renderProject(pid){
       ${progHTML(projectProgress(pid),true)}
       <div class="detail-foot"><p class="hint">Progress is the average progress of the tasks below. Click any field to change it.</p><button class="btn danger" id="delProject" type="button">Delete project</button></div>
     </section>
-    ${tabsHTML('#/p/'+pid,[['','Dashboard',dashItems(p).length],['tasks','Tasks',ts.length],['files','Files',filesFor(scope).length]])}
+    <div class="tab-content">
     ${curTab==='files'? filesView(scope) : curTab===''? dashboardView(p) : `
     <div class="tiles">
       ${ts.map(taskTile).join('')}
       <button class="tile add" id="addTask" type="button"><span class="plus">${PLUS}</span>New task</button>
-    </div>`}`;
+    </div>`}</div>`;
   $('#pStatus').onchange=e=>{p.status=e.target.value; save(); renderProject(pid); toast('Status changed to '+STATUS[p.status])};
   bindEditable(p,{title:{type:'text',label:'Project title',cls:'h1',required:true},description:{type:'textarea',label:'Description'},due:{type:'date',label:'Due date'}},()=>renderProject(pid));
   $('#delProject').onclick=()=>{if(confirm('Delete this project and all its tasks? Its files stay in your file list. This cannot be undone.')){const gone=new Set([pid,...tasksOf(pid).map(t=>t.id)]); state.projects=state.projects.filter(x=>x!==p); state.tasks=state.tasks.filter(x=>x.project!==pid); state.files.forEach(f=>f.links=f.links.filter(l=>!gone.has(l.id))); save(); location.hash='#/'; toast('Project deleted')}};
@@ -457,8 +486,9 @@ function taskTile(t){
 function renderTask(pid,tid){
   const p=proj(pid), t=task(tid), hasCl=t.checklist.length>0, pc=taskProgress(t);
   const scope={kind:'t',id:tid};
+  setHeader([[p.title,`#/p/${pid}/tasks`],[t.title]],`#/p/${pid}/t/${tid}`,[['','Checklist and notes'],['files','Files',filesFor(scope).length]]);
   $('#main').innerHTML=`
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Projects</a><span>/</span><a href="#/p/${pid}/tasks">${esc(p.title)}</a><span>/</span><span>${esc(t.title)}</span></nav>
+    ${hasCl?`<p class="lede page-lede">${t.checklist.filter(c=>c.done).length} of ${t.checklist.length} checklist steps done.</p>`:''}
     <section class="detail">
       <h1 class="editable" data-f="title" tabindex="0" role="button" title="Click to edit">${esc(t.title)}</h1>
       <p class="desc editable" data-f="description" tabindex="0" role="button" title="Click to edit">${t.description?esc(t.description):'<span class="placeholder">Add a description</span>'}</p>
@@ -473,7 +503,7 @@ function renderTask(pid,tid){
         : `<label class="hint" for="tProg" style="display:block;margin-top:12px">Drag to set progress</label><input type="range" id="tProg" min="0" max="100" step="5" value="${t.progress||0}" style="max-width:720px">`}
       <div class="detail-foot"><p class="hint">Click any field to change it.</p><button class="btn danger" id="delTask" type="button">Delete task</button></div>
     </section>
-    ${tabsHTML(`#/p/${pid}/t/${tid}`,[['','Checklist and notes'],['files','Files',filesFor(scope).length]])}
+    <div class="tab-content">
     ${curTab==='files'? filesView(scope) : `
     <div class="cols" style="margin-top:0">
       <section class="panel"><h2>Checklist</h2>
@@ -485,7 +515,7 @@ function renderTask(pid,tid){
         <textarea id="tNotes" placeholder="Meeting notes, decisions, links: anything you learn while working on this task.">${esc(t.notes)}</textarea>
         <p class="hint" id="notesHint">Saved automatically.</p>
       </section>
-    </div>`}`;
+    </div>`}</div>`;
   $('#tStatus').onchange=e=>{t.status=e.target.value; save(); renderTask(pid,tid); toast('Status changed to '+STATUS[t.status])};
   bindEditable(t,{title:{type:'text',label:'Task title',cls:'h1',required:true},description:{type:'textarea',label:'Description'},priority:{type:'select',label:'Priority',options:PRIORITY},due:{type:'date',label:'Due date'}},()=>renderTask(pid,tid));
   $('#delTask').onclick=()=>{if(confirm('Delete this task? Its files stay in your file list. This cannot be undone.')){state.tasks=state.tasks.filter(x=>x!==t); state.files.forEach(f=>f.links=f.links.filter(l=>l.id!==tid)); save(); location.hash='#/p/'+pid+'/tasks'; toast('Task deleted')}};
