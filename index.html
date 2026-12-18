@@ -138,6 +138,21 @@ dialog.wide{width:min(720px,94vw)}
 .callout-note strong{font-weight:500}
 .sq-dot{width:8px;height:14px;flex:none}
 .resp-fact .pchip{font-size:13px}
+.resp-fact{grid-column:1/-1}
+.resp-field{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:760px}
+.rchip{display:inline-flex;align-items:center;gap:4px;padding-right:4px}
+.rchip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0 4px}
+.rchip button:hover{color:var(--c-danger)}
+.combo{position:relative;flex:1;min-width:220px}
+.combo input{width:100%;border:1px solid transparent;border-bottom-color:var(--line);background:transparent;padding:5px 2px;font-size:14px}
+.combo input:focus{outline:none;border-bottom-color:var(--accent)}
+.combo-list{position:absolute;left:0;top:calc(100% + 4px);min-width:280px;max-width:420px;max-height:260px;overflow:auto;margin:0;padding:4px 0;list-style:none;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:20}
+.combo-list li{padding:8px 14px;cursor:pointer;font-size:14px}
+.combo-list li[aria-selected="true"],.combo-list li[data-i]:hover{background:var(--accent-wash)}
+.combo-list li.create{color:var(--accent-ink);font-weight:500}
+.combo-list li.none{color:var(--muted);cursor:default}
+.combo-list mark{background:none;color:inherit;font-weight:700}
+
 .resp .editable{margin:-2px -8px}
 .htabs:empty{display:none}
 
@@ -604,7 +619,7 @@ function renderProject(pid){
         <div class="fact"><label for="pStatus">Status</label>${statusSelect('pStatus',p.status)}</div>
         <div class="fact"><span class="k">Due date</span><span class="v editable" data-f="due" tabindex="0" role="button" title="Click to edit">${p.due?fmt(p.due):'<span class="placeholder">Set a date</span>'}</span></div>
         <div class="fact"><span class="k">Tasks</span><span class="v">${ts.filter(t=>isDoneS(t.status)).length} of ${ts.length} done</span></div>
-        <div class="fact resp-fact"><span class="k">Responsibilities</span><span class="v resp-projects">${respOf(pid).map(r=>`<a class="pchip" href="#/profile" style="--sc:var(--accent)">${esc(r.title)}</a>`).join('')}<button class="linkbtn" id="projResp" type="button" style="font-size:14px">${respOf(pid).length?'Change':'Link to a responsibility'}</button></span></div>
+        ${respFieldHTML(p)}
       </div>
       ${progHTML(projectProgress(pid),true)}
       <div class="detail-foot"><p class="hint">Progress is the average progress of the tasks below. Click any field to change it.</p><button class="btn danger" id="delProject" type="button">Delete project</button></div>
@@ -620,7 +635,7 @@ function renderProject(pid){
     ${burndownPanel(p)}`}</div>`;
   $('#pStatus').onchange=e=>{p.status=e.target.value; save(); renderProject(pid); toast('Status changed to '+STATUS[p.status])};
   bindEditable(p,{title:{type:'text',label:'Project title',cls:'h1',required:true},description:{type:'textarea',label:'Description'},due:{type:'date',label:'Due date'}},()=>renderProject(pid));
-  $('#projResp').onclick=()=>projectRespPicker(p);
+  bindRespField(p);
   $('#delProject').onclick=()=>{if(confirm('Delete this project and all its tasks? Its files stay in your file list. This cannot be undone.')){const gone=new Set([pid,...tasksOf(pid).map(t=>t.id)]); state.projects=state.projects.filter(x=>x!==p); state.tasks=state.tasks.filter(x=>x.project!==pid); state.files.forEach(f=>f.links=f.links.filter(l=>!gone.has(l.id))); state.profile.responsibilities.forEach(r=>r.projects=r.projects.filter(i=>i!==pid)); save(); location.hash='#/'; toast('Project deleted')}};
   if(curTab==='files') return bindFiles(scope);
   if(curTab==='') return bindDashboard(p);
@@ -1095,6 +1110,45 @@ function bindStatusEditor(){
   });
   $('#addStatus').onclick=()=>{const s={id:uid('s'),name:'New status',color:'#525252'}; L().splice(Math.max(0,L().findIndex(x=>x.done)),0,s); rebuildStatuses(); save(); redraw();
     const inp=box.querySelector(`[data-sid="${s.id}"] .st-name`); inp.focus(); inp.select()};
+}
+
+/* ===== Responsibilities field on a project (autocomplete) ===== */
+function respFieldHTML(p){
+  const rs=respOf(p.id);
+  return `<div class="fact resp-fact"><span class="k" id="respLbl">Responsibilities</span>
+    <div class="resp-field">${rs.map(r=>`<span class="pchip rchip" style="--sc:var(--accent)">${esc(r.title)}<button type="button" data-unlink-resp="${r.id}" aria-label="Remove ${esc(r.title)}" title="Remove">×</button></span>`).join('')}
+      <span class="combo"><input id="respInput" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="respList" aria-autocomplete="list" aria-labelledby="respLbl" placeholder="${rs.length?'Add another…':'Type to link a responsibility'}">
+        <ul id="respList" class="combo-list" role="listbox" aria-labelledby="respLbl" hidden></ul></span></div></div>`;
+}
+function bindRespField(p){
+  const inp=$('#respInput'), list=$('#respList'); let opts=[], act=-1;
+  const all=()=>state.profile.responsibilities;
+  const refresh=()=>{ const q=inp.value.trim(), ql=q.toLowerCase();
+    opts=all().filter(r=>!r.projects.includes(p.id)&&r.title.toLowerCase().includes(ql)).map(r=>({r}));
+    if(q&&!all().some(r=>r.title.toLowerCase()===ql)) opts.push({create:q});
+    if(act>=opts.length) act=opts.length-1; };
+  const mark=(s,q)=>{ if(!q) return esc(s); const i=s.toLowerCase().indexOf(q.toLowerCase()); return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length)) };
+  const draw=()=>{ const q=inp.value.trim();
+    list.innerHTML=opts.length?opts.map((o,i)=>`<li role="option" id="ro${i}" data-i="${i}" aria-selected="${i===act}" class="${o.create?'create':''}">${o.r?mark(o.r.title,q):`Add "${esc(o.create)}" as a new responsibility`}</li>`).join('')
+      :`<li class="none">${all().length?(q?'No matching responsibility':'All your responsibilities are linked'):'No responsibilities yet. Type a name to create one.'}</li>`;
+    list.hidden=false; inp.setAttribute('aria-expanded','true'); if(act>=0) inp.setAttribute('aria-activedescendant','ro'+act); else inp.removeAttribute('aria-activedescendant');
+    list.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'}) };
+  const close=()=>{ list.hidden=true; inp.setAttribute('aria-expanded','false'); inp.removeAttribute('aria-activedescendant'); act=-1 };
+  const pick=i=>{ const o=opts[i]; if(!o) return; let r=o.r;
+    if(!r){ r={id:uid('r'),title:o.create,description:'',projects:[]}; all().push(r) }
+    r.projects.push(p.id); save(); renderProject(p.id); toast((o.r?'Linked to ':'Created and linked ')+r.title); setTimeout(()=>{const n=$('#respInput'); n&&n.focus()},0) };
+  inp.addEventListener('focus',()=>{ act=-1; refresh(); draw() });
+  inp.addEventListener('input',()=>{ act=0; refresh(); if(!opts.length) act=-1; draw() });
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault(); if(list.hidden){refresh()} act=Math.min(act+1,opts.length-1); draw()}
+    else if(e.key==='ArrowUp'){e.preventDefault(); act=Math.max(act-1,0); draw()}
+    else if(e.key==='Enter'){e.preventDefault(); if(opts.length) pick(act>=0?act:0)}
+    else if(e.key==='Escape'){ if(!list.hidden){e.preventDefault(); close()} }
+    else if(e.key==='Backspace'&&!inp.value){ const rs=respOf(p.id); const last=rs[rs.length-1]; if(last){ last.projects=last.projects.filter(i=>i!==p.id); save(); renderProject(p.id); toast('Removed '+last.title); setTimeout(()=>$('#respInput')?.focus(),0) } }
+  });
+  inp.addEventListener('blur',()=>setTimeout(close,120));
+  list.addEventListener('mousedown',e=>{ const li=e.target.closest('[data-i]'); if(!li) return; e.preventDefault(); pick(+li.dataset.i) });
+  document.querySelectorAll('[data-unlink-resp]').forEach(b=>b.onclick=()=>{ const r=all().find(x=>x.id===b.dataset.unlinkResp); r.projects=r.projects.filter(i=>i!==p.id); save(); renderProject(p.id); toast('Removed '+r.title) });
 }
 
 /* ===== Cog menu ===== */
